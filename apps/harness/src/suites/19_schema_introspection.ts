@@ -38,6 +38,23 @@ export const suite19_schema_introspection = Effect.gen(function* () {
       })
     ),
     testCase(
+      "Expected indexes exist (GIN/GiST/unique)",
+      pg.withClient(async (c) => {
+        const idx = async (name: string) => {
+          const r = await c.query(
+            "select 1 from pg_indexes where schemaname='public' and indexname=$1",
+            [name]
+          );
+          if ((r.rows ?? []).length < 1) throw new Error(`missing index: ${name}`);
+        };
+
+        await idx("items_meta_gin_idx");
+        await idx("docs_search_tsv_gin_idx");
+        await idx("places_geog_gist_idx");
+        await idx("items_unique_title_per_org_test");
+      })
+    ),
+    testCase(
       "Realtime publication includes messages",
       pg.withClient(async (c) => {
         const r = await c.query(

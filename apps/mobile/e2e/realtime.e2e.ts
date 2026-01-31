@@ -2,7 +2,7 @@ import { device } from "detox";
 import { Effect } from "effect";
 import { e2eIds } from "../src/e2eIds";
 import { runE2E } from "./_run";
-import { expectVisibleId, tapId, waitVisibleId } from "./_effect";
+import { expectNotTextId, expectVisibleId, tapId, waitVisibleId } from "./_effect";
 import { loginUserA, navTo } from "./_flows";
 
 describe("realtime", () => {
@@ -24,6 +24,8 @@ describe("realtime", () => {
         yield* expectVisibleId(e2eIds.realtimeLastMessage);
         // give realtime some time to deliver
         yield* waitVisibleId(e2eIds.realtimeLastMessage, 30_000);
+        // last should have changed from empty
+        yield* expectNotTextId(e2eIds.realtimeLastMessage, "last: ");
       })
     );
   });
