@@ -9,8 +9,10 @@ export const e2eIds = {
 
   itemsCreateValid: "items.createValid",
   itemsCreateInvalid: "items.createInvalid",
+  itemsRefresh: "items.refresh",
   itemsList: "items.list",
   itemsLastTitle: "items.lastTitle",
+  itemsLastCreatedTitle: "items.lastCreatedTitle",
   itemsError: "items.error",
 
   jsonbInsert: "jsonb.insert",
@@ -21,6 +23,7 @@ export const e2eIds = {
   realtimeSend: "realtime.send",
   realtimeLastMessage: "realtime.lastMessage",
   realtimeLastBody: "realtime.lastBody",
+  realtimeLastSentBody: "realtime.lastSentBody",
 
   ftsQueryInput: "fts.queryInput",
   ftsSearchButton: "fts.searchButton",

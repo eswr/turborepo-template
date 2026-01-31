@@ -3,28 +3,10 @@ import "./dotenv";
 // Human-friendly report printer.
 // Prefers the most recent summary/report in reports/.
 
-type Summary = {
-  testRunId: string;
-  startedAt: string;
-  finishedAt: string;
-  totals: { pass: number; fail: number; skip: number };
-  suiteTimings?: Array<{ suite: string; durationMs: number }>;
-  diagnostics?: Record<string, unknown>;
-  failing: Array<{ suite: string; name: string; error?: string; meta?: any }>;
-};
+import { HarnessReportSchema, HarnessSummarySchema } from "./reportSchema";
 
-type Report = {
-  testRunId: string;
-  suites: Array<{
-    suite: string;
-    cases: Array<{
-      name: string;
-      status: string;
-      durationMs: number;
-      error?: string;
-    }>;
-  }>;
-};
+type Summary = import("./reportSchema").HarnessSummary;
+type Report = import("./reportSchema").HarnessReport;
 
 const fs = await import("node:fs/promises");
 const dir = "reports";
@@ -60,8 +42,12 @@ if (!summaryPath || !reportPath) {
   process.exit(1);
 }
 
-const summary = JSON.parse(await Bun.file(summaryPath).text()) as Summary;
-const report = JSON.parse(await Bun.file(reportPath).text()) as Report;
+const summary = HarnessSummarySchema.parse(
+  JSON.parse(await Bun.file(summaryPath).text()),
+) as Summary;
+const report = HarnessReportSchema.parse(
+  JSON.parse(await Bun.file(reportPath).text()),
+) as Report;
 
 const started = new Date(summary.startedAt);
 const finished = new Date(summary.finishedAt);

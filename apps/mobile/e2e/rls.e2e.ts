@@ -1,8 +1,9 @@
 import { device } from "detox";
 import { Effect } from "effect";
+import { e2eIds } from "../src/e2eIds";
 import { runE2E } from "./_run";
-import { expectTextNotVisible } from "./_effect";
-import { loginUserA } from "./_flows";
+import { expectTextNotVisible, tapId } from "./_effect";
+import { loginUserA, navTo } from "./_flows";
 
 describe("rls", () => {
   beforeEach(async () => {
@@ -13,6 +14,10 @@ describe("rls", () => {
   it("does not show cross-org markers", async () => {
     await runE2E(
       Effect.gen(function* () {
+        // Ensure we have loaded items UI before asserting absence.
+        yield* navTo("Items", e2eIds.itemsRefresh);
+        yield* tapId(e2eIds.itemsRefresh);
+
         // Seed inserts orgB-only marker item title; userA should never see it.
         yield* expectTextNotVisible("ORG_B_MARKER");
       }),

@@ -50,7 +50,42 @@ jobs:
           npm i -g supabase
           supabase --version
 
+      - name: Start Supabase
+        run: bun run supabase:start
+
+      - name: Wait for services
+        run: |
+          set -euo pipefail
+
+          echo "Waiting for Postgres (54322)..."
+          for i in $(seq 1 120); do
+            if (echo > /dev/tcp/127.0.0.1/54322) >/dev/null 2>&1; then
+              echo "Postgres up"
+              break
+            fi
+            sleep 1
+          done
+
+          echo "Waiting for API (54321)..."
+          for i in $(seq 1 120); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:54321/ || true)
+            if [ "$code" != "000" ]; then
+              echo "API up (http=$code)"
+              break
+            fi
+            sleep 1
+          done
+
+          supabase status || true
+
       - name: Backend harness
         env:
           TEST_RUN_ID: ci-${{ github.run_id }}
-        run: bun run backend:all
+        run: bun run db:migrate && bun run types:gen && bun run seed && bun run test
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-reports
+          path: apps/harness/reports

@@ -7,6 +7,7 @@ export const RealtimeScreen: React.FC = () => {
   const { supabase } = useRuntime();
   const [last, setLast] = useState<string>("");
   const [subscribed, setSubscribed] = useState(false);
+  const [lastSent, setLastSent] = useState<string>("");
 
   useEffect(() => {
     return () => {
@@ -40,6 +41,7 @@ export const RealtimeScreen: React.FC = () => {
       body,
       test_run_id: process.env.TEST_RUN_ID || "local",
     });
+    setLastSent(body);
   };
 
   return (
@@ -56,6 +58,7 @@ export const RealtimeScreen: React.FC = () => {
       />
       <Text testID={e2eIds.realtimeLastMessage}>last: {last}</Text>
       <Text testID={e2eIds.realtimeLastBody}>{last}</Text>
+      <Text testID={e2eIds.realtimeLastSentBody}>{lastSent}</Text>
     </View>
   );
 };

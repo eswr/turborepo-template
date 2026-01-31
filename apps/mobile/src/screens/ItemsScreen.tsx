@@ -8,6 +8,7 @@ export const ItemsScreen: React.FC = () => {
   const [err, setErr] = useState<string | null>(null);
   const [items, setItems] = useState<any[]>([]);
   const [lastTitle, setLastTitle] = useState<string>("");
+  const [lastCreatedTitle, setLastCreatedTitle] = useState<string>("");
 
   const refresh = async () => {
     // Keep deterministic ordering so e2e can assert lastTitle.
@@ -31,8 +32,9 @@ export const ItemsScreen: React.FC = () => {
     if (!u.user) throw new Error("not signed in");
 
     // org_id is filled via default from profile in DB trigger; if not, seed requires passing org_id.
+    const title = `valid-${Date.now()}`;
     const { error } = await supabase.from("items").insert({
-      title: `valid-${Date.now()}`,
+      title,
       qty: 1,
       status: "open",
       tags: ["a"],
@@ -40,13 +42,15 @@ export const ItemsScreen: React.FC = () => {
       test_run_id: process.env.TEST_RUN_ID || "local",
     });
     if (error) setErr(error.message);
+    else setLastCreatedTitle(title);
     await refresh();
   };
 
   const createInvalid = async () => {
     setErr(null);
+    const title = `invalid-${Date.now()}`;
     const { error } = await supabase.from("items").insert({
-      title: `invalid-${Date.now()}`,
+      title,
       qty: 0,
       status: "open",
       tags: [],
@@ -54,6 +58,7 @@ export const ItemsScreen: React.FC = () => {
       test_run_id: process.env.TEST_RUN_ID || "local",
     });
     if (error) setErr(error.message);
+    else setLastCreatedTitle(title);
     await refresh();
   };
 
@@ -69,7 +74,7 @@ export const ItemsScreen: React.FC = () => {
         title="Create invalid (qty=0)"
         onPress={createInvalid}
       />
-      <Button title="Refresh" onPress={refresh} />
+      <Button testID={e2eIds.itemsRefresh} title="Refresh" onPress={refresh} />
 
       {err ? (
         <Text testID={e2eIds.itemsError} style={{ color: "red" }}>
@@ -81,6 +86,7 @@ export const ItemsScreen: React.FC = () => {
 
       <Text testID={e2eIds.itemsList}>items: {items.length}</Text>
       <Text testID={e2eIds.itemsLastTitle}>{lastTitle}</Text>
+      <Text testID={e2eIds.itemsLastCreatedTitle}>{lastCreatedTitle}</Text>
     </View>
   );
 };

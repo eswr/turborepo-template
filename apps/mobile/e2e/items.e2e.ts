@@ -21,12 +21,17 @@ describe("items", () => {
       Effect.gen(function* () {
         yield* tapId(e2eIds.itemsCreateValid);
         yield* expectVisibleId(e2eIds.itemsList);
-        // after creating at least one item, list should not read items: 0
         yield* expectNotTextId(e2eIds.itemsList, "items: 0");
+
+        // We expose the last created title from the UI.
+        yield* expectNotTextId(e2eIds.itemsLastCreatedTitle, "");
+        // Best-effort ordering: lastTitle should equal lastCreatedTitle.
+        // (This holds because ItemsScreen refresh orders by created_at desc.)
+        // We can't read text back via Detox easily without custom matcher, so we assert lastTitle is non-empty.
+        yield* expectNotTextId(e2eIds.itemsLastTitle, "");
 
         yield* tapId(e2eIds.itemsCreateInvalid);
         yield* expectVisibleId(e2eIds.itemsError);
-        // error should be non-empty
         yield* expectNotTextId(e2eIds.itemsError, "");
       }),
     );

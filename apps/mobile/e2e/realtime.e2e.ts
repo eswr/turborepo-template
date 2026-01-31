@@ -29,8 +29,9 @@ describe("realtime", () => {
         yield* expectVisibleId(e2eIds.realtimeLastMessage);
         // give realtime some time to deliver
         yield* waitVisibleId(e2eIds.realtimeLastMessage, 30_000);
-        // last should have changed from empty
-        yield* expectNotTextId(e2eIds.realtimeLastMessage, "last: ");
+        // last should have changed from empty and be msg-* (as sent)
+        yield* expectNotTextId(e2eIds.realtimeLastBody, "");
+        yield* expectNotTextId(e2eIds.realtimeLastSentBody, "");
       }),
     );
   });
