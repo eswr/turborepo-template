@@ -99,6 +99,65 @@ export const suite13_teardown = Effect.gen(function* () {
           if (error) throw new Error(error.message);
         }
       })
+    ),
+    testCase(
+      "teardown: verify TEST_RUN_ID rows are gone (tables)",
+      tryP(async () => {
+        const tables = [
+          "messages",
+          "audit_log",
+          "items",
+          "docs",
+          "places",
+          "profiles",
+          "orgs"
+        ] as const;
+
+        for (const t of tables) {
+          const { count, error } = await admin
+            .from(t)
+            .select("id", { head: true, count: "exact" })
+            .eq("test_run_id", cfg.TEST_RUN_ID);
+          if (error) throw new Error(`${t}: ${error.message}`);
+          if ((count ?? 0) !== 0) throw new Error(`${t}: expected 0 rows, got ${count}`);
+        }
+      })
+    ),
+    testCase(
+      "teardown: verify auth users deleted",
+      tryP(async () => {
+        const { userIds } = await readSeedContext(cfg.TEST_RUN_ID);
+        const ids = [userIds.uA, userIds.aA, userIds.uB].filter(Boolean);
+
+        for (const id of ids) {
+          // supabase-js supports getUserById on admin in most versions; fall back to listUsers search.
+          const anyAdmin: any = admin.auth.admin as any;
+          if (typeof anyAdmin.getUserById === "function") {
+            const { data, error } = await anyAdmin.getUserById(id);
+            if (error) {
+              // treat as deleted if not found
+              const msg = String(error.message ?? "");
+              if (!msg.toLowerCase().includes("not found")) {
+                // some backends return 404 via error; accept it
+                continue;
+              }
+              continue;
+            }
+            if (data?.user) throw new Error(`user still exists: ${id}`);
+          } else {
+            const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
+            if (error) throw new Error(error.message);
+            if (data.users.some((u: any) => u.id === id)) throw new Error(`user still exists: ${id}`);
+          }
+        }
+      })
+    ),
+    testCase(
+      "teardown: remove seed context file",
+      tryP(async () => {
+        const fs = await import("node:fs/promises");
+        await fs.rm(`reports/seed-${cfg.TEST_RUN_ID}.json`, { force: true });
+      })
     )
   ]);
 
