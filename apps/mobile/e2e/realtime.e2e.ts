@@ -1,30 +1,30 @@
-import { by, device, element, waitFor } from "detox";
+import { device } from "detox";
+import { Effect } from "effect";
 import { e2eIds } from "../src/e2eIds";
-
-const env = (k: string) => {
-  const v = process.env[k];
-  if (!v) throw new Error(`Missing env ${k}`);
-  return v;
-};
+import { runE2E } from "./_run";
+import { expectVisibleId, tapId, waitVisibleId } from "./_effect";
+import { loginUserA, navTo } from "./_flows";
 
 describe("realtime", () => {
   beforeEach(async () => {
     await device.launchApp({ newInstance: true });
-
-    await element(by.id(e2eIds.authEmail)).typeText(env("E2E_USER_A_EMAIL"));
-    await element(by.id(e2eIds.authPassword)).typeText(env("E2E_USER_A_PASSWORD"));
-    await element(by.id(e2eIds.authSignIn)).tap();
-
-    const { navTo } = await import("./_nav");
-    await navTo("Realtime", e2eIds.realtimeSubscribe);
+    await runE2E(
+      Effect.gen(function* () {
+        yield* loginUserA();
+        yield* navTo("Realtime", e2eIds.realtimeSubscribe);
+      })
+    );
   });
 
   it("subscribes and receives sent message", async () => {
-    await element(by.id(e2eIds.realtimeSubscribe)).tap();
-    await element(by.id(e2eIds.realtimeSend)).tap();
-
-    await waitFor(element(by.id(e2eIds.realtimeLastMessage)))
-      .toBeVisible()
-      .withTimeout(30000);
+    await runE2E(
+      Effect.gen(function* () {
+        yield* tapId(e2eIds.realtimeSubscribe);
+        yield* tapId(e2eIds.realtimeSend);
+        yield* expectVisibleId(e2eIds.realtimeLastMessage);
+        // give realtime some time to deliver
+        yield* waitVisibleId(e2eIds.realtimeLastMessage, 30_000);
+      })
+    );
   });
 });

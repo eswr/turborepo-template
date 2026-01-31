@@ -23,4 +23,6 @@ export type HarnessReport = {
     skip: number;
   };
   suites: SuiteResult[];
+  suiteTimings?: Array<{ suite: string; durationMs: number }>;
+  diagnostics?: Record<string, unknown>;
 };

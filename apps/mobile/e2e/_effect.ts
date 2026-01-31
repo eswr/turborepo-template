@@ -43,3 +43,27 @@ export const expectVisibleId = (id: string) =>
     },
     catch: (e) => (e instanceof Error ? e : new Error(String(e)))
   });
+
+export const expectTextId = (id: string, text: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      await expect(element(by.id(id))).toHaveText(text);
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
+
+export const expectNotTextId = (id: string, text: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      await expect(element(by.id(id))).not.toHaveText(text);
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
+
+export const expectTextNotVisible = (text: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      await expect(element(by.text(text))).toBeNotVisible();
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });

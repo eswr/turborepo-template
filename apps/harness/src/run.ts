@@ -11,6 +11,7 @@ import { suite03_rls } from "./suites/03_rls";
 import { suite04_constraints } from "./suites/04_constraints";
 import { suite05_jsonb } from "./suites/05_jsonb";
 import { suite06_notify } from "./suites/06_notify";
+import { suite19_schema_introspection } from "./suites/19_schema_introspection";
 import { suite07_realtime } from "./suites/07_realtime";
 import { suite08_fts } from "./suites/08_fts";
 import { suite09_postgis } from "./suites/09_postgis";
@@ -53,6 +54,7 @@ const program = Effect.gen(function* () {
     suites.push(yield* suite04_constraints);
     suites.push(yield* suite05_jsonb);
     suites.push(yield* suite06_notify);
+    suites.push(yield* suite19_schema_introspection);
     suites.push(yield* suite07_realtime);
     suites.push(yield* suite08_fts);
     suites.push(yield* suite09_postgis);
@@ -92,7 +94,7 @@ const program = Effect.gen(function* () {
     durationMs: s.cases.reduce((acc, c) => acc + (c.durationMs ?? 0), 0)
   }));
 
-  const report: HarnessReport & { diagnostics?: unknown; suiteTimings?: unknown } = {
+  const report: HarnessReport = {
     testRunId,
     startedAt,
     finishedAt,
