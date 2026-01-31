@@ -15,8 +15,8 @@ describe("postgis", () => {
     await element(by.id(e2eIds.authPassword)).typeText(env("E2E_USER_A_PASSWORD"));
     await element(by.id(e2eIds.authSignIn)).tap();
 
-    // Navigate
-    await element(by.text("Geo")).tap();
+    const { navTo } = await import("./_nav");
+    await navTo("Geo", e2eIds.geoSearchButton);
   });
 
   it("radius search returns expected places", async () => {

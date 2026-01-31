@@ -15,7 +15,8 @@ describe("items", () => {
     await element(by.id(e2eIds.authPassword)).typeText(env("E2E_USER_A_PASSWORD"));
     await element(by.id(e2eIds.authSignIn)).tap();
 
-    await element(by.text("Items")).tap();
+    const { navTo } = await import("./_nav");
+    await navTo("Items", e2eIds.itemsCreateValid);
   });
 
   it("creates valid item; invalid item shows constraint error", async () => {

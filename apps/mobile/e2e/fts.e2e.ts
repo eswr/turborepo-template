@@ -15,8 +15,8 @@ describe("fts", () => {
     await element(by.id(e2eIds.authPassword)).typeText(env("E2E_USER_A_PASSWORD"));
     await element(by.id(e2eIds.authSignIn)).tap();
 
-    // Navigate
-    await element(by.text("Search")).tap();
+    const { navTo } = await import("./_nav");
+    await navTo("Search", e2eIds.ftsQueryInput);
   });
 
   it("search returns ranked results", async () => {
