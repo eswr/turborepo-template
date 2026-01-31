@@ -17,28 +17,20 @@ export const suite11_explain = Effect.gen(function* () {
         const { orgIds, userIds: users } = await readSeedContext(cfg.TEST_RUN_ID);
 
         // insert enough rows to encourage index usage
-        const rows: any[] = [];
-        for (let i = 0; i < 200; i++) {
-          rows.push({
-            org_id: orgIds.orgA,
-            title: `plan-${cfg.TEST_RUN_ID}-${i}-${Date.now()}`,
-            qty: 1,
-            status: "open",
-            tags: [],
-            meta: { priority: i % 2 === 0 ? "high" : "low" },
-            test_run_id: cfg.TEST_RUN_ID,
-            created_by: users.uA
-          });
-        }
         await c.query("set local synchronous_commit = off");
-        // bulk insert via jsonb
-        await c.query(
-          `insert into public.items(org_id,title,qty,status,tags,meta,test_run_id,created_by)
-           select (r->>'org_id')::uuid, r->>'title', (r->>'qty')::int, (r->>'status')::item_status,
-                  (r->'tags')::jsonb::text[], (r->'meta')::jsonb, r->>'test_run_id', (r->>'created_by')::uuid
-           from jsonb_array_elements($1::jsonb) as r`,
-          [JSON.stringify(rows)]
-        );
+        for (let i = 0; i < 400; i++) {
+          await c.query(
+            `insert into public.items(org_id,title,qty,status,tags,meta,test_run_id,created_by)
+             values ($1,$2,1,'open','{}'::text[],$3,$4,$5)`,
+            [
+              orgIds.orgA,
+              `plan-${cfg.TEST_RUN_ID}-${i}-${Date.now()}`,
+              JSON.stringify({ priority: i % 2 === 0 ? "high" : "low" }),
+              cfg.TEST_RUN_ID,
+              users.uA
+            ]
+          );
+        }
 
         const exp = await c.query(
           `explain (analyze, buffers, format text)

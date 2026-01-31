@@ -45,11 +45,15 @@ export const suite07_realtime = Effect.gen(function* () {
           );
 
         await new Promise<void>((resolve, reject) => {
-          const t = setTimeout(() => reject(new Error("realtime subscribe timeout")), 15000);
+          const t = setTimeout(() => reject(new Error("realtime subscribe timeout")), 20000);
           ch.subscribe((status) => {
             if (status === "SUBSCRIBED") {
               clearTimeout(t);
               resolve();
+            }
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+              clearTimeout(t);
+              reject(new Error(`realtime subscribe failed: ${status}`));
             }
           });
         });
@@ -74,7 +78,12 @@ export const suite07_realtime = Effect.gen(function* () {
           if (error) throw new Error(error.message);
         }
 
-        await new Promise((r) => setTimeout(r, 3000));
+        // wait up to 15s for own event
+        for (let i = 0; i < 30; i++) {
+          if (gotOwn) break;
+          await new Promise((r) => setTimeout(r, 500));
+        }
+
         await client.removeChannel(ch);
 
         if (!gotOwn) throw new Error("did not receive own-org realtime event");
