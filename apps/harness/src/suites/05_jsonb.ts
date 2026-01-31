@@ -64,19 +64,25 @@ export const suite05_jsonb = Effect.gen(function* () {
           throw new Error("expected a GIN index on items.meta (indexname like %meta%gin%)");
         }
 
-        // Force planner away from seq scans (tables are tiny in tests)
-        await c.query("set local enable_seqscan = off");
+        // Force planner away from seq scans (tables are tiny in tests).
+        // SET LOCAL only applies within a transaction, so wrap EXPLAIN.
+        await c.query("begin");
+        try {
+          await c.query("set local enable_seqscan = off");
 
-        const explain = await c.query(
-          `explain (format json) select id from public.items where test_run_id = $1 and meta @> $2::jsonb`,
-          [cfg.TEST_RUN_ID, JSON.stringify({ priority: "high" })]
-        );
+          const explain = await c.query(
+            `explain (format json) select id from public.items where test_run_id = $1 and meta @> $2::jsonb`,
+            [cfg.TEST_RUN_ID, JSON.stringify({ priority: "high" })]
+          );
 
-        const plan = explain.rows?.[0]?.["QUERY PLAN"]?.[0] ?? explain.rows?.[0]?.[0];
-        const text = JSON.stringify(plan);
-        // Heuristic: we just want evidence of index usage (Bitmap Index Scan / Index Scan)
-        if (!text.includes("Index Scan") && !text.includes("Bitmap")) {
-          throw new Error(`expected index-based plan, got: ${text}`);
+          const plan = explain.rows?.[0]?.["QUERY PLAN"]?.[0] ?? explain.rows?.[0]?.[0];
+          const text = JSON.stringify(plan);
+          // Heuristic: we just want evidence of index usage (Bitmap Index Scan / Index Scan)
+          if (!text.includes("Index Scan") && !text.includes("Bitmap")) {
+            throw new Error(`expected index-based plan, got: ${text}`);
+          }
+        } finally {
+          await c.query("rollback");
         }
       })
     )

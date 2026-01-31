@@ -1007,6 +1007,51 @@ export type Database = {
           },
         ]
       }
+      item_comments: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          item_id: string
+          org_id: string
+          test_run_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          id?: string
+          item_id: string
+          org_id: string
+          test_run_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          item_id?: string
+          org_id?: string
+          test_run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_comments_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "item_comments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "orgs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       items: {
         Row: {
           created_at: string

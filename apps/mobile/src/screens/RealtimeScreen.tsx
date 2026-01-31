@@ -22,7 +22,7 @@ export const RealtimeScreen: React.FC = () => {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
-        (payload) => {
+        (payload: any) => {
           const body = (payload.new as any)?.body;
           if (typeof body === "string") setLast(body);
         }
