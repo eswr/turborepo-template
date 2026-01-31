@@ -116,7 +116,12 @@ const program = Effect.gen(function* () {
     failing: suites.flatMap((s) =>
       s.cases
         .filter((c) => c.status === "fail")
-        .map((c) => ({ suite: s.suite, name: c.name, error: c.error })),
+        .map((c) => ({
+          suite: s.suite,
+          name: c.name,
+          error: c.error,
+          meta: c.meta,
+        })),
     ),
   };
 

@@ -10,6 +10,7 @@ export const e2eIds = {
   itemsCreateValid: "items.createValid",
   itemsCreateInvalid: "items.createInvalid",
   itemsList: "items.list",
+  itemsLastTitle: "items.lastTitle",
   itemsError: "items.error",
 
   jsonbInsert: "jsonb.insert",
@@ -19,11 +20,14 @@ export const e2eIds = {
   realtimeSubscribe: "realtime.subscribe",
   realtimeSend: "realtime.send",
   realtimeLastMessage: "realtime.lastMessage",
+  realtimeLastBody: "realtime.lastBody",
 
   ftsQueryInput: "fts.queryInput",
   ftsSearchButton: "fts.searchButton",
   ftsResults: "fts.results",
+  ftsTop1: "fts.top1",
 
   geoSearchButton: "geo.searchButton",
   geoResults: "geo.results",
+  geoHasPlaceFar: "geo.hasPlaceFar",
 } as const;

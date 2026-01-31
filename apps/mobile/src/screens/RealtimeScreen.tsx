@@ -55,6 +55,7 @@ export const RealtimeScreen: React.FC = () => {
         onPress={send}
       />
       <Text testID={e2eIds.realtimeLastMessage}>last: {last}</Text>
+      <Text testID={e2eIds.realtimeLastBody}>{last}</Text>
     </View>
   );
 };

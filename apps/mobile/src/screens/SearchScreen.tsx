@@ -25,6 +25,7 @@ export const SearchScreen: React.FC = () => {
       <TextInput testID={e2eIds.ftsQueryInput} value={q} onChangeText={setQ} />
       <Button testID={e2eIds.ftsSearchButton} title="Search" onPress={search} />
       {err ? <Text style={{ color: "red" }}>{err}</Text> : null}
+      <Text testID={e2eIds.ftsTop1}>{results[0] ?? ""}</Text>
       <Text testID={e2eIds.ftsResults}>{results.join("\n")}</Text>
     </View>
   );

@@ -1,6 +1,20 @@
 import { Duration, Effect } from "effect";
 import type { TestCaseResult } from "../types";
 
+const toErrorText = (e: unknown) => {
+  if (e instanceof Error) return `${e.name}: ${e.message}\n${e.stack ?? ""}`;
+  if (typeof e === "object") return JSON.stringify(e);
+  return String(e);
+};
+
+const maybeMeta = (v: unknown): Record<string, unknown> | undefined => {
+  if (!v || typeof v !== "object") return undefined;
+  // Avoid accidentally embedding huge objects.
+  const json = JSON.stringify(v);
+  if (json.length > 8000) return { note: "meta too large", bytes: json.length };
+  return v as Record<string, unknown>;
+};
+
 export const testCase = <A, E, R>(name: string, eff: Effect.Effect<A, E, R>) =>
   // Capture timing even on failure.
   Effect.timed(Effect.either(eff)).pipe(
@@ -13,15 +27,30 @@ export const testCase = <A, E, R>(name: string, eff: Effect.Effect<A, E, R>) =>
           name,
           status: "fail",
           durationMs,
-          error:
-            e instanceof Error
-              ? `${e.name}: ${e.message}\n${e.stack ?? ""}`
-              : typeof e === "object"
-                ? JSON.stringify(e)
-                : String(e),
+          error: toErrorText(e),
         } satisfies TestCaseResult;
       }
 
-      return { name, status: "pass", durationMs } satisfies TestCaseResult;
+      const v: unknown = (either as any).right;
+      const meta = maybeMeta(v);
+      return {
+        name,
+        status: "pass",
+        durationMs,
+        ...(meta ? { meta } : null),
+      } satisfies TestCaseResult;
     }),
   );
+
+export const skipCase = (
+  name: string,
+  reason: string,
+  meta?: Record<string, unknown>,
+) =>
+  Effect.succeed({
+    name,
+    status: "skip",
+    durationMs: 0,
+    error: reason,
+    ...(meta ? { meta } : null),
+  } satisfies TestCaseResult);

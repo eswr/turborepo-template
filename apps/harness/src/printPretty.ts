@@ -10,7 +10,7 @@ type Summary = {
   totals: { pass: number; fail: number; skip: number };
   suiteTimings?: Array<{ suite: string; durationMs: number }>;
   diagnostics?: Record<string, unknown>;
-  failing: Array<{ suite: string; name: string; error?: string }>;
+  failing: Array<{ suite: string; name: string; error?: string; meta?: any }>;
 };
 
 type Report = {
@@ -88,6 +88,7 @@ if (summary.failing.length > 0) {
   for (const f of summary.failing) {
     console.log(`- ${f.suite} :: ${f.name}`);
     if (f.error) console.log(f.error.trim());
+    if (f.meta) console.log(`meta=${JSON.stringify(f.meta)}`);
     console.log();
   }
 }

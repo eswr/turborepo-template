@@ -40,6 +40,11 @@ jobs:
       - name: Install
         run: bun install
 
+      - name: Docker diagnostics
+        run: |
+          docker version
+          docker ps
+
       - name: Install Supabase CLI
         run: |
           npm i -g supabase

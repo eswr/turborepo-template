@@ -31,6 +31,9 @@ export const GeoScreen: React.FC = () => {
         onPress={search}
       />
       {err ? <Text style={{ color: "red" }}>{err}</Text> : null}
+      <Text testID={e2eIds.geoHasPlaceFar}>
+        {names.includes("PlaceFar") ? "yes" : "no"}
+      </Text>
       <Text testID={e2eIds.geoResults}>{names.join(", ")}</Text>
     </View>
   );

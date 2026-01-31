@@ -23,6 +23,7 @@ describe("fts", () => {
         yield* typeTextId(e2eIds.ftsQueryInput, "battery");
         yield* tapId(e2eIds.ftsSearchButton);
         // deterministic seed expects title-hit doc to rank first
+        yield* expectTextId(e2eIds.ftsTop1, "Battery health report");
         yield* expectTextId(
           e2eIds.ftsResults,
           "Battery health report\nUnrelated title",

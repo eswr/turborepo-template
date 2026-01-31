@@ -7,6 +7,7 @@ export const ItemsScreen: React.FC = () => {
   const { supabase } = useRuntime();
   const [err, setErr] = useState<string | null>(null);
   const [items, setItems] = useState<any[]>([]);
+  const [lastTitle, setLastTitle] = useState<string>("");
 
   const refresh = async () => {
     const { data, error } = await supabase.from("items").select("*");
@@ -14,7 +15,10 @@ export const ItemsScreen: React.FC = () => {
       setErr(error.message);
       return;
     }
-    setItems(data ?? []);
+    const rows = data ?? [];
+    setItems(rows);
+    const last = rows[0]?.title;
+    setLastTitle(typeof last === "string" ? last : "");
   };
 
   const createValid = async () => {
@@ -72,6 +76,7 @@ export const ItemsScreen: React.FC = () => {
       )}
 
       <Text testID={e2eIds.itemsList}>items: {items.length}</Text>
+      <Text testID={e2eIds.itemsLastTitle}>{lastTitle}</Text>
     </View>
   );
 };
