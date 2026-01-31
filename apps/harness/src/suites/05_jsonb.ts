@@ -64,7 +64,9 @@ export const suite05_jsonb = Effect.gen(function* () {
           throw new Error("expected a GIN index on items.meta (indexname like %meta%gin%)");
         }
 
-        // Force a plan that would benefit from gin (predicate on meta)
+        // Force planner away from seq scans (tables are tiny in tests)
+        await c.query("set local enable_seqscan = off");
+
         const explain = await c.query(
           `explain (format json) select id from public.items where test_run_id = $1 and meta @> $2::jsonb`,
           [cfg.TEST_RUN_ID, JSON.stringify({ priority: "high" })]
