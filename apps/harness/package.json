@@ -16,6 +16,7 @@
   "dependencies": {
     "@acme/shared": "workspace:*",
     "@supabase/supabase-js": "^2.45.4",
+    "dotenv": "^16.4.5",
     "effect": "^3.5.0",
     "pg": "^8.11.5",
     "zod": "^3.23.8"

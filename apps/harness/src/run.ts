@@ -1,3 +1,4 @@
+import "./dotenv";
 import { Effect, Layer } from "effect";
 import { AppConfigLive } from "./services/AppConfig";
 import { SupabaseAnonLive, SupabaseAdminLive } from "./services/Supabase";
