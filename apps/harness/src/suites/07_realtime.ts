@@ -29,18 +29,27 @@ export const suite07_realtime = Effect.gen(function* () {
           password: env("E2E_USER_A_PASSWORD")
         });
 
+        // Make this deterministic by waiting for a specific inserted body.
+        const expectedBody = `rt-own-${cfg.TEST_RUN_ID}-${Date.now()}`;
+
         let gotOwn = false;
         let gotOther = false;
 
         const ch = client
-          .channel(`rt-${Date.now()}`)
+          .channel(`rt-${cfg.TEST_RUN_ID}-${Date.now()}`)
           .on(
             "postgres_changes",
             { event: "INSERT", schema: "public", table: "messages" },
             (payload) => {
               const row: any = payload.new;
-              if (row?.org_id === orgIds.orgA && row?.test_run_id === cfg.TEST_RUN_ID) gotOwn = true;
               if (row?.org_id === orgIds.orgB && row?.test_run_id === cfg.TEST_RUN_ID) gotOther = true;
+              if (
+                row?.org_id === orgIds.orgA &&
+                row?.test_run_id === cfg.TEST_RUN_ID &&
+                row?.body === expectedBody
+              ) {
+                gotOwn = true;
+              }
             }
           );
 
@@ -61,7 +70,7 @@ export const suite07_realtime = Effect.gen(function* () {
         // Insert orgA message via the user client
         {
           const { error } = await client.from("messages").insert({
-            body: `hello-${Date.now()}`,
+            body: expectedBody,
             test_run_id: cfg.TEST_RUN_ID
           });
           if (error) throw new Error(error.message);
@@ -78,8 +87,8 @@ export const suite07_realtime = Effect.gen(function* () {
           if (error) throw new Error(error.message);
         }
 
-        // wait up to 15s for own event
-        for (let i = 0; i < 30; i++) {
+        // wait up to 20s for expected event
+        for (let i = 0; i < 40; i++) {
           if (gotOwn) break;
           await new Promise((r) => setTimeout(r, 500));
         }
