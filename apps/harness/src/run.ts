@@ -17,6 +17,7 @@ import { suite09_postgis } from "./suites/09_postgis";
 import { suite10_locks } from "./suites/10_locks";
 import { suite11_explain } from "./suites/11_explain";
 import { suite12_rpc_atomicity } from "./suites/12_rpc_atomicity";
+import { suite13_teardown } from "./suites/13_teardown";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
@@ -43,6 +44,9 @@ const program = Effect.gen(function* () {
     suites.push(yield* suite10_locks);
     suites.push(yield* suite11_explain);
     suites.push(yield* suite12_rpc_atomicity);
+
+    // Best-effort cleanup: include results in report but don't fail the run because of teardown.
+    suites.push(yield* suite13_teardown);
   } else {
     throw new Error("Usage: bun run src/run.ts <seed|test>");
   }
@@ -71,8 +75,14 @@ const program = Effect.gen(function* () {
     catch: (e) => (e instanceof Error ? e : new Error(String(e)))
   });
 
-  if (totals.fail > 0) {
-    throw new Error(`Harness failed: ${totals.fail} failing cases`);
+  // Only fail the process for non-teardown failures.
+  const nonTeardownFails = suites
+    .filter((s) => s.suite !== "13_teardown")
+    .flatMap((s) => s.cases)
+    .filter((c) => c.status === "fail").length;
+
+  if (nonTeardownFails > 0) {
+    throw new Error(`Harness failed: ${nonTeardownFails} failing cases`);
   }
 });
 
