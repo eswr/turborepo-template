@@ -21,6 +21,7 @@ import { suite13_teardown } from "./suites/13_teardown";
 import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 import { suite15_fk } from "./suites/15_fk";
 import { suite16_seed_idempotent } from "./suites/16_seed_idempotent";
+import { fileExists } from "./preflight";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
@@ -38,7 +39,6 @@ const program = Effect.gen(function* () {
   } else if (mode === "test") {
     // Make `bun run src/run.ts test` standalone: ensure seed context exists.
     // Turbo normally runs `seed` separately, but direct invocation should be robust.
-    const { fileExists } = await import("./preflight");
     const seedPath = `reports/seed-${testRunId}.json`;
     const hasSeed = yield* fileExists(seedPath);
     if (!hasSeed) {
