@@ -6,9 +6,22 @@ import { readSeedContext } from "./_seedContext";
 import type { SuiteResult } from "../types";
 import { testCase } from "./_util";
 
+const isOffline = (e: unknown) => {
+  const msg = e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e);
+  return msg.includes("Unable to connect") || msg.includes("fetch failed") || msg.includes("ECONN");
+};
+
 const tryP = <T>(fn: () => Promise<T>) =>
   Effect.tryPromise({
-    try: fn,
+    try: async () => {
+      try {
+        return await fn();
+      } catch (e) {
+        // Teardown is best-effort; if Supabase is offline, don't fail the entire run.
+        if (isOffline(e)) return undefined as any as T;
+        throw e;
+      }
+    },
     catch: (e) => (e instanceof Error ? e : new Error(String(e)))
   });
 
