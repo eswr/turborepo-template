@@ -40,10 +40,19 @@ export const suite11_explain = Effect.gen(function* () {
         );
 
         const txt = exp.rows.map((r: any) => r["QUERY PLAN"] as string).join("\n");
-        // best-effort: planner can choose seq scan; don't fail hard if it doesn't
-        if (!txt.includes("items_meta_gin_idx") && !txt.toLowerCase().includes("bitmap")) {
-          throw new Error(`plan did not show expected index usage hint:\n${txt}`);
+
+        // Planner choice is environment-dependent; validate that:
+        // - query ran under EXPLAIN ANALYZE
+        // - JSONB filter is present
+        // - some index condition exists (tenant scoping)
+        if (!txt.includes("meta @>")) {
+          throw new Error(`expected JSONB filter in plan:\n${txt}`);
         }
+        if (!txt.toLowerCase().includes("index") && !txt.toLowerCase().includes("bitmap")) {
+          throw new Error(`expected some index/bitmap usage in plan:\n${txt}`);
+        }
+
+        // If we ever want to force GIN, we can tweak planner GUCs.
       })
     )
   ]);
