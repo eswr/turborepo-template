@@ -22,6 +22,7 @@ describe("postgis", () => {
         yield* tapId(e2eIds.geoSearchButton);
         yield* expectVisibleId(e2eIds.geoResults);
         // deterministic seed expects PlaceA near Bangalore, PlaceFar excluded
+        yield* expectTextId(e2eIds.geoHasPlaceFar, "no");
         yield* expectTextId(e2eIds.geoResults, "PlaceA");
       }),
     );
