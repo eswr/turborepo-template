@@ -54,7 +54,7 @@ const program = Effect.gen(function* () {
 
 const MainLive = Layer.mergeAll(AppConfigLive, SupabaseAnonLive, SupabaseAdminLive, PgDirectLive);
 
-Effect.runPromise(program.provide(MainLive)).catch((e) => {
+Effect.runPromise(Effect.provide(program, MainLive)).catch((e) => {
   console.error(e);
   process.exit(1);
 });
