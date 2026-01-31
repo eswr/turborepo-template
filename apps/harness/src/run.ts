@@ -8,6 +8,15 @@ import type { HarnessReport, SuiteResult } from "./types";
 import { suite01 } from "./suites/01_smoke";
 import { suite02_seed } from "./suites/02_seed";
 import { suite03_rls } from "./suites/03_rls";
+import { suite04_constraints } from "./suites/04_constraints";
+import { suite05_jsonb } from "./suites/05_jsonb";
+import { suite06_notify } from "./suites/06_notify";
+import { suite07_realtime } from "./suites/07_realtime";
+import { suite08_fts } from "./suites/08_fts";
+import { suite09_postgis } from "./suites/09_postgis";
+import { suite10_locks } from "./suites/10_locks";
+import { suite11_explain } from "./suites/11_explain";
+import { suite12_rpc_atomicity } from "./suites/12_rpc_atomicity";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
@@ -25,6 +34,15 @@ const program = Effect.gen(function* () {
   } else if (mode === "test") {
     // assumes seed already ran (via turbo dependsOn)
     suites.push(yield* suite03_rls);
+    suites.push(yield* suite04_constraints);
+    suites.push(yield* suite05_jsonb);
+    suites.push(yield* suite06_notify);
+    suites.push(yield* suite07_realtime);
+    suites.push(yield* suite08_fts);
+    suites.push(yield* suite09_postgis);
+    suites.push(yield* suite10_locks);
+    suites.push(yield* suite11_explain);
+    suites.push(yield* suite12_rpc_atomicity);
   } else {
     throw new Error("Usage: bun run src/run.ts <seed|test>");
   }

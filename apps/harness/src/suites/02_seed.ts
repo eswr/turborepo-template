@@ -130,6 +130,77 @@ export const suite02_seed = Effect.gen(function* () {
           );
         if (error) throw new Error(fmtSupabaseError(error));
       })
+    ),
+    testCase(
+      "seed baseline rows (orgB marker, docs, places)",
+      tryP(async () => {
+        const orgIds = (globalThis as any).__ORG_IDS__;
+        const users = (globalThis as any).__USER_IDS__;
+
+        // orgB-only marker item
+        {
+          const { error } = await admin
+            .from("items")
+            .upsert(
+              {
+                org_id: orgIds.orgB,
+                title: "ORG_B_MARKER",
+                qty: 1,
+                status: "open",
+                tags: ["marker"],
+                meta: { marker: true },
+                test_run_id: cfg.TEST_RUN_ID,
+                created_by: users.uB
+              },
+              { onConflict: "org_id,title,test_run_id" }
+            );
+          if (error) throw new Error(fmtSupabaseError(error));
+        }
+
+        // docs for FTS ranking
+        {
+          const { error } = await admin.from("docs").insert([
+            {
+              org_id: orgIds.orgA,
+              title: "Battery health report",
+              body: "This doc mentions battery multiple times. battery battery.",
+              test_run_id: cfg.TEST_RUN_ID,
+              created_by: users.uA
+            },
+            {
+              org_id: orgIds.orgA,
+              title: "Unrelated title",
+              body: "battery",
+              test_run_id: cfg.TEST_RUN_ID,
+              created_by: users.uA
+            }
+          ]);
+          if (error) throw new Error(fmtSupabaseError(error));
+        }
+
+        // places for PostGIS
+        {
+          const { error } = await admin.from("places").insert([
+            {
+              org_id: orgIds.orgA,
+              name: "PlaceA",
+              lat: 12.9716,
+              lon: 77.5946,
+              test_run_id: cfg.TEST_RUN_ID,
+              created_by: users.uA
+            },
+            {
+              org_id: orgIds.orgA,
+              name: "PlaceFar",
+              lat: 28.6139,
+              lon: 77.209,
+              test_run_id: cfg.TEST_RUN_ID,
+              created_by: users.uA
+            }
+          ]);
+          if (error) throw new Error(fmtSupabaseError(error));
+        }
+      })
     )
   ]);
 

@@ -1,0 +1,50 @@
+import { Effect } from "effect";
+import { SupabaseAnon } from "../services/Supabase";
+import { AppConfig } from "../services/AppConfig";
+import { service } from "../services/service";
+import type { SuiteResult } from "../types";
+import { testCase } from "./_util";
+
+const env = (k: string) => {
+  const v = process.env[k];
+  if (!v) throw new Error(`Missing env ${k}`);
+  return v;
+};
+
+export const suite08_fts = Effect.gen(function* () {
+  const cfg = yield* service(AppConfig);
+  const { client } = yield* service(SupabaseAnon);
+
+  const cases = yield* Effect.all([
+    testCase(
+      "FTS ranked search returns expected ordering",
+      Effect.tryPromise(async () => {
+        await client.auth.signInWithPassword({
+          email: env("E2E_USER_A_EMAIL"),
+          password: env("E2E_USER_A_PASSWORD")
+        });
+
+        const { data, error } = await client.rpc("search_docs", { p_query: "battery" });
+        if (error) throw new Error(error.message);
+
+        const rows = (data ?? []) as Array<{ title: string; rank: number }>;
+        if (rows.length < 2) throw new Error(`expected >=2 search results, got ${rows.length}`);
+
+        // Seed inserts a title-hit doc and a body-only doc.
+        const top = rows[0];
+        if (!top.title.toLowerCase().includes("battery")) {
+          throw new Error(`expected top result to be title-hit doc, got: ${top.title}`);
+        }
+
+        // ensure ranks are non-increasing
+        for (let i = 1; i < rows.length; i++) {
+          if (rows[i - 1].rank < rows[i].rank) {
+            throw new Error("expected ranks to be sorted desc");
+          }
+        }
+      })
+    )
+  ]);
+
+  return { suite: "08_fts", cases } satisfies SuiteResult;
+});
