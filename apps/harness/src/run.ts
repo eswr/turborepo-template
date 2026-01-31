@@ -36,7 +36,15 @@ const program = Effect.gen(function* () {
   if (mode === "seed") {
     suites.push(yield* suite02_seed);
   } else if (mode === "test") {
-    // assumes seed already ran (via turbo dependsOn)
+    // Make `bun run src/run.ts test` standalone: ensure seed context exists.
+    // Turbo normally runs `seed` separately, but direct invocation should be robust.
+    const { fileExists } = await import("./preflight");
+    const seedPath = `reports/seed-${testRunId}.json`;
+    const hasSeed = yield* fileExists(seedPath);
+    if (!hasSeed) {
+      suites.push(yield* suite02_seed);
+    }
+
     suites.push(yield* suite03_rls);
     suites.push(yield* suite04_constraints);
     suites.push(yield* suite05_jsonb);
