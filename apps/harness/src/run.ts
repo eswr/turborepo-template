@@ -21,6 +21,7 @@ import { suite13_teardown } from "./suites/13_teardown";
 import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 import { suite15_fk } from "./suites/15_fk";
 import { suite16_seed_idempotent } from "./suites/16_seed_idempotent";
+import { suite17_reseed_twice } from "./suites/17_reseed_twice";
 import { preflightSupabase } from "./preflightSupabase";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
@@ -60,6 +61,7 @@ const program = Effect.gen(function* () {
     suites.push(yield* suite14_rpc_rollback);
     suites.push(yield* suite15_fk);
     suites.push(yield* suite16_seed_idempotent);
+    suites.push(yield* suite17_reseed_twice);
 
     // Best-effort cleanup: include results in report but don't fail the run because of teardown.
     suites.push(yield* suite13_teardown);
