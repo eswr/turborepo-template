@@ -2,7 +2,7 @@ import { device } from "detox";
 import { Effect } from "effect";
 import { e2eIds } from "../src/e2eIds";
 import { runE2E } from "./_run";
-import { clearTextId, expectVisibleId, tapId, typeTextId } from "./_effect";
+import { clearTextId, expectTextId, tapId, typeTextId } from "./_effect";
 import { loginUserA, navTo } from "./_flows";
 
 describe("fts", () => {
@@ -22,7 +22,8 @@ describe("fts", () => {
         yield* clearTextId(e2eIds.ftsQueryInput);
         yield* typeTextId(e2eIds.ftsQueryInput, "battery");
         yield* tapId(e2eIds.ftsSearchButton);
-        yield* expectVisibleId(e2eIds.ftsResults);
+        // deterministic seed expects title-hit doc to rank first
+        yield* expectTextId(e2eIds.ftsResults, "Battery health report\nUnrelated title");
       })
     );
   });

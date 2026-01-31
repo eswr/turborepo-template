@@ -41,6 +41,8 @@ export const suite07_realtime = Effect.gen(function* () {
             resolveOwn = resolve;
           });
 
+          const statusLog: Array<{ t: number; s: string }> = [];
+
           const ch = client
             .channel(`rt-${cfg.TEST_RUN_ID}-${Date.now()}`)
             .on(
@@ -81,13 +83,14 @@ export const suite07_realtime = Effect.gen(function* () {
           await new Promise<void>((resolve, reject) => {
             const t = setTimeout(() => reject(new Error("realtime subscribe timeout")), 45000);
             ch.subscribe((status) => {
+              statusLog.push({ t: Date.now(), s: String(status) });
               if (status === "SUBSCRIBED") {
                 clearTimeout(t);
                 resolve();
               }
               if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
                 clearTimeout(t);
-                reject(new Error(`realtime subscribe failed: ${status}`));
+                reject(new Error(`realtime subscribe failed: ${status}; statusLog=${JSON.stringify(statusLog)}`));
               }
             });
           });
@@ -120,7 +123,15 @@ export const suite07_realtime = Effect.gen(function* () {
           await Promise.race([
             ownP,
             new Promise<void>((_, reject) =>
-              setTimeout(() => reject(new Error("timeout waiting for realtime event")), 45000)
+              setTimeout(
+                () =>
+                  reject(
+                    new Error(
+                      `timeout waiting for realtime event; statusLog=${JSON.stringify(statusLog)}`
+                    )
+                  ),
+                45000
+              )
             )
           ]);
 
