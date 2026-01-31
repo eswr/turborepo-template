@@ -38,7 +38,7 @@
       "description": "Generate TypeScript DB types from local Supabase schema.",
       "cache": true,
       "dependsOn": ["db:migrate"],
-      "outputs": ["packages/supabase-types/src/database.types.ts"]
+      "outputs": ["src/database.types.ts"]
     },
     "seed": {
       "description": "Seed deterministic test orgs/users/data using service-role (writes e2e creds file/env).",
