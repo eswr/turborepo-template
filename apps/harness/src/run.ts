@@ -53,7 +53,8 @@ const program = Effect.gen(function* () {
   }
 });
 
-const MainLive = Layer.mergeAll(AppConfigLive, SupabaseAnonLive, SupabaseAdminLive, PgDirectLive);
+const ClientsLive = Layer.mergeAll(SupabaseAnonLive, SupabaseAdminLive, PgDirectLive);
+const MainLive = Layer.provideMerge(ClientsLive, AppConfigLive);
 
 // Build a Context from the Layer (requires Scope), then provide it.
 const main = Effect.scoped(
