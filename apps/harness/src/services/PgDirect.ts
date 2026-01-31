@@ -7,7 +7,7 @@ export type PgDirect = {
   withClient: <A>(f: (c: pg.PoolClient) => Promise<A>) => Effect.Effect<A>;
 };
 
-export const PgDirect = Context.Tag<PgDirect>("harness/PgDirect");
+export const PgDirect = Context.GenericTag<PgDirect>("harness/PgDirect");
 
 export const PgDirectLive = Layer.effect(
   PgDirect,

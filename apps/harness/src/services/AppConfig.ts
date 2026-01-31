@@ -11,7 +11,7 @@ const EnvSchema = z.object({
 
 export type AppConfig = z.infer<typeof EnvSchema>;
 
-export const AppConfig = Context.Tag<AppConfig>("harness/AppConfig");
+export const AppConfig = Context.GenericTag<AppConfig>("harness/AppConfig");
 
 export const AppConfigLive = Layer.effect(
   AppConfig,

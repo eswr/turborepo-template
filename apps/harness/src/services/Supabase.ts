@@ -4,7 +4,7 @@ import { AppConfig } from "./AppConfig";
 import { service } from "./service";
 
 export type SupabaseAnon = { client: SupabaseClient };
-export const SupabaseAnon = Context.Tag<SupabaseAnon>("harness/SupabaseAnon");
+export const SupabaseAnon = Context.GenericTag<SupabaseAnon>("harness/SupabaseAnon");
 
 export const SupabaseAnonLive = Layer.effect(
   SupabaseAnon,
@@ -18,7 +18,7 @@ export const SupabaseAnonLive = Layer.effect(
 );
 
 export type SupabaseAdmin = { client: SupabaseClient };
-export const SupabaseAdmin = Context.Tag<SupabaseAdmin>("harness/SupabaseAdmin");
+export const SupabaseAdmin = Context.GenericTag<SupabaseAdmin>("harness/SupabaseAdmin");
 
 export const SupabaseAdminLive = Layer.effect(
   SupabaseAdmin,
