@@ -1581,16 +1581,28 @@ export type Database = {
         Returns: Record<string, unknown>[]
       }
       postgres_fdw_handler: { Args: never; Returns: unknown }
-      rpc_create_item_with_audit: {
-        Args: {
-          p_meta: Json
-          p_qty: number
-          p_status: Database["public"]["Enums"]["item_status"]
-          p_tags: string[]
-          p_title: string
-        }
-        Returns: string
-      }
+      rpc_create_item_with_audit:
+        | {
+            Args: {
+              p_meta: Json
+              p_qty: number
+              p_status: Database["public"]["Enums"]["item_status"]
+              p_tags: string[]
+              p_title: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_meta: Json
+              p_qty: number
+              p_status: Database["public"]["Enums"]["item_status"]
+              p_tags: string[]
+              p_test_run_id: string
+              p_title: string
+            }
+            Returns: string
+          }
       search_docs: {
         Args: { p_query: string }
         Returns: {
