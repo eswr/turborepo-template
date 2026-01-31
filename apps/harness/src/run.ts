@@ -4,6 +4,7 @@ import { AppConfigLive } from "./services/AppConfig";
 import { SupabaseAnonLive, SupabaseAdminLive } from "./services/Supabase";
 import { PgDirectLive } from "./services/PgDirect";
 import type { HarnessReport, SuiteResult } from "./types";
+import { collectDiagnostics } from "./diagnostics";
 import { suite01 } from "./suites/01_smoke";
 import { suite02_seed } from "./suites/02_seed";
 import { suite03_rls } from "./suites/03_rls";
@@ -80,13 +81,31 @@ const program = Effect.gen(function* () {
   );
 
   const finishedAt = new Date().toISOString();
-  const report: HarnessReport = { testRunId, startedAt, finishedAt, totals, suites };
+
+  const diagnostics = await collectDiagnostics();
+
+  const suiteTimings = suites.map((s) => ({
+    suite: s.suite,
+    durationMs: s.cases.reduce((acc, c) => acc + (c.durationMs ?? 0), 0)
+  }));
+
+  const report: HarnessReport & { diagnostics?: unknown; suiteTimings?: unknown } = {
+    testRunId,
+    startedAt,
+    finishedAt,
+    totals,
+    suites,
+    diagnostics,
+    suiteTimings
+  };
 
   const summary = {
     testRunId,
     startedAt,
     finishedAt,
     totals,
+    suiteTimings,
+    diagnostics,
     failing: suites
       .flatMap((s) =>
         s.cases
