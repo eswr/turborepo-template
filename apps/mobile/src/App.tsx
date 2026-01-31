@@ -15,7 +15,9 @@ export const App = () => {
 
   return (
     <EffectRuntimeProvider>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", padding: 8, gap: 8 }}>
+      <View
+        style={{ flexDirection: "row", flexWrap: "wrap", padding: 8, gap: 8 }}
+      >
         <Button title="Auth" onPress={() => setRoute("auth")} />
         <Button title="Items" onPress={() => setRoute("items")} />
         <Button title="Realtime" onPress={() => setRoute("realtime")} />

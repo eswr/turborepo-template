@@ -6,7 +6,7 @@ const EnvSchema = z.object({
   SUPABASE_URL: z.string().url(),
   SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  DATABASE_URL: z.string().min(1)
+  DATABASE_URL: z.string().min(1),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;
@@ -21,5 +21,5 @@ export const AppConfigLive = Layer.effect(
       throw new Error(parsed.error.message);
     }
     return parsed.data;
-  })
+  }),
 );

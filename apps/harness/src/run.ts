@@ -74,24 +74,26 @@ const program = Effect.gen(function* () {
     throw new Error("Usage: bun run src/run.ts <seed|test>");
   }
 
-  const totals = suites.flatMap((s) => s.cases).reduce(
-    (acc, c) => {
-      acc[c.status]++;
-      return acc;
-    },
-    { pass: 0, fail: 0, skip: 0 }
-  );
+  const totals = suites
+    .flatMap((s) => s.cases)
+    .reduce(
+      (acc, c) => {
+        acc[c.status]++;
+        return acc;
+      },
+      { pass: 0, fail: 0, skip: 0 },
+    );
 
   const finishedAt = new Date().toISOString();
 
   const diagnostics = yield* Effect.tryPromise({
     try: () => collectDiagnostics(),
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
   const suiteTimings = suites.map((s) => ({
     suite: s.suite,
-    durationMs: s.cases.reduce((acc, c) => acc + (c.durationMs ?? 0), 0)
+    durationMs: s.cases.reduce((acc, c) => acc + (c.durationMs ?? 0), 0),
   }));
 
   const report: HarnessReport = {
@@ -101,7 +103,7 @@ const program = Effect.gen(function* () {
     totals,
     suites,
     diagnostics,
-    suiteTimings
+    suiteTimings,
   };
 
   const summary = {
@@ -111,22 +113,27 @@ const program = Effect.gen(function* () {
     totals,
     suiteTimings,
     diagnostics,
-    failing: suites
-      .flatMap((s) =>
-        s.cases
-          .filter((c) => c.status === "fail")
-          .map((c) => ({ suite: s.suite, name: c.name, error: c.error }))
-      )
+    failing: suites.flatMap((s) =>
+      s.cases
+        .filter((c) => c.status === "fail")
+        .map((c) => ({ suite: s.suite, name: c.name, error: c.error })),
+    ),
   };
 
   yield* Effect.tryPromise({
     try: async () => {
       const fs = await import("node:fs/promises");
       await fs.mkdir("reports", { recursive: true });
-      await Bun.write(`reports/report-${testRunId}.json`, JSON.stringify(report, null, 2));
-      await Bun.write(`reports/summary-${testRunId}.json`, JSON.stringify(summary, null, 2));
+      await Bun.write(
+        `reports/report-${testRunId}.json`,
+        JSON.stringify(report, null, 2),
+      );
+      await Bun.write(
+        `reports/summary-${testRunId}.json`,
+        JSON.stringify(summary, null, 2),
+      );
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
   // Only fail the process for non-teardown failures.
@@ -140,7 +147,11 @@ const program = Effect.gen(function* () {
   }
 });
 
-const ClientsLive = Layer.mergeAll(SupabaseAnonLive, SupabaseAdminLive, PgDirectLive);
+const ClientsLive = Layer.mergeAll(
+  SupabaseAnonLive,
+  SupabaseAdminLive,
+  PgDirectLive,
+);
 const MainLive = Layer.provideMerge(ClientsLive, AppConfigLive);
 
 const main = Effect.scoped(Effect.provide(program, MainLive));

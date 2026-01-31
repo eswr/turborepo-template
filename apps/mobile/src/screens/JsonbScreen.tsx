@@ -17,7 +17,7 @@ export const JsonbScreen: React.FC = () => {
       status: "open",
       tags: [],
       meta: { priority: "high", attrs: { source: "x" } },
-      test_run_id: process.env.TEST_RUN_ID || "local"
+      test_run_id: process.env.TEST_RUN_ID || "local",
     });
     if (error) setStatus(error.message);
     else setStatus("ok");
@@ -35,7 +35,11 @@ export const JsonbScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 16, gap: 12 }}>
-      <Button testID={e2eIds.jsonbInsert} title="Insert JSONB item" onPress={insert} />
+      <Button
+        testID={e2eIds.jsonbInsert}
+        title="Insert JSONB item"
+        onPress={insert}
+      />
       <Button testID={e2eIds.jsonbQuery} title="Query JSONB" onPress={query} />
       <Text>{status}</Text>
       <Text testID={e2eIds.jsonbResults}>results: {results}</Text>

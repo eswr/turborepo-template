@@ -5,5 +5,7 @@ import { by, element, waitFor } from "detox";
 
 export const navTo = async (buttonTitle: string, targetTestId: string) => {
   await element(by.text(buttonTitle)).tap();
-  await waitFor(element(by.id(targetTestId))).toBeVisible().withTimeout(15000);
+  await waitFor(element(by.id(targetTestId)))
+    .toBeVisible()
+    .withTimeout(15000);
 };

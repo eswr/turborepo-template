@@ -9,7 +9,7 @@ export const tapId = (id: string) =>
     try: async () => {
       await element(by.id(id)).tap();
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const typeTextId = (id: string, text: string) =>
@@ -17,7 +17,7 @@ export const typeTextId = (id: string, text: string) =>
     try: async () => {
       await element(by.id(id)).typeText(text);
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const clearTextId = (id: string) =>
@@ -25,15 +25,17 @@ export const clearTextId = (id: string) =>
     try: async () => {
       await element(by.id(id)).clearText();
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const waitVisibleId = (id: string, timeoutMs = 10_000) =>
   Effect.tryPromise({
     try: async () => {
-      await waitFor(element(by.id(id))).toBeVisible().withTimeout(timeoutMs);
+      await waitFor(element(by.id(id)))
+        .toBeVisible()
+        .withTimeout(timeoutMs);
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const expectVisibleId = (id: string) =>
@@ -41,7 +43,7 @@ export const expectVisibleId = (id: string) =>
     try: async () => {
       await expect(element(by.id(id))).toBeVisible();
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const expectTextId = (id: string, text: string) =>
@@ -49,7 +51,7 @@ export const expectTextId = (id: string, text: string) =>
     try: async () => {
       await expect(element(by.id(id))).toHaveText(text);
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const expectNotTextId = (id: string, text: string) =>
@@ -57,7 +59,7 @@ export const expectNotTextId = (id: string, text: string) =>
     try: async () => {
       await expect(element(by.id(id))).not.toHaveText(text);
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const expectTextNotVisible = (text: string) =>
@@ -65,5 +67,5 @@ export const expectTextNotVisible = (text: string) =>
     try: async () => {
       await expect(element(by.text(text))).toBeNotVisible();
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });

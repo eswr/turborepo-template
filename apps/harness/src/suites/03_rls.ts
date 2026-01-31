@@ -16,7 +16,10 @@ export const suite03_rls = Effect.gen(function* () {
   const { client } = yield* service(SupabaseAnon);
 
   const signIn = async (email: string, password: string) => {
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (error) throw new Error(error.message);
     if (!data.session) throw new Error("no session");
     return data.session;
@@ -36,10 +39,11 @@ export const suite03_rls = Effect.gen(function* () {
             .eq("test_run_id", cfg.TEST_RUN_ID);
 
           if (error) throw new Error(error.message);
-          if ((data ?? []).length < 1) throw new Error("expected to see >=1 own-org rows");
+          if ((data ?? []).length < 1)
+            throw new Error("expected to see >=1 own-org rows");
         },
-        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
-      })
+        catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+      }),
     ),
     testCase(
       "userA cannot read orgB data",
@@ -57,9 +61,9 @@ export const suite03_rls = Effect.gen(function* () {
           if (error) throw new Error(error.message);
           if ((data ?? []).length !== 0) throw new Error("saw cross-org row");
         },
-        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
-      })
-    )
+        catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+      }),
+    ),
   ]);
 
   return { suite: "03_rls", cases } satisfies SuiteResult;

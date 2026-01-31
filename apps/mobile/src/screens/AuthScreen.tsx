@@ -15,7 +15,7 @@ export const AuthScreen: React.FC = () => {
     setErr(null);
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
-      password
+      password,
     });
     if (error) {
       setErr(error.message);

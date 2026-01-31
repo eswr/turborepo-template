@@ -25,7 +25,7 @@ export const suite02_seed = Effect.gen(function* () {
   const tryP = <T>(fn: () => Promise<T>) =>
     Effect.tryPromise({
       try: fn,
-      catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+      catch: (e) => (e instanceof Error ? e : new Error(String(e))),
     });
 
   const fmtSupabaseError = (error: unknown) => {
@@ -38,7 +38,10 @@ export const suite02_seed = Effect.gen(function* () {
     const target = email.toLowerCase();
     let page = 1;
     while (true) {
-      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+      const { data, error } = await admin.auth.admin.listUsers({
+        page,
+        perPage: 200,
+      });
       if (error) throw new Error(fmtSupabaseError(error));
       const hit = data.users.find((u) => u.email?.toLowerCase() === target);
       if (hit) return hit.id;
@@ -57,9 +60,9 @@ export const suite02_seed = Effect.gen(function* () {
           .upsert(
             [
               { name: `orgA-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID },
-              { name: `orgB-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID }
+              { name: `orgB-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID },
             ],
-            { onConflict: "test_run_id,name" }
+            { onConflict: "test_run_id,name" },
           )
           .select("id,name")
           .order("name");
@@ -69,9 +72,9 @@ export const suite02_seed = Effect.gen(function* () {
         // stash for later suites
         (globalThis as any).__ORG_IDS__ = {
           orgA: data[0].name.includes("orgA") ? data[0].id : data[1].id,
-          orgB: data[0].name.includes("orgB") ? data[0].id : data[1].id
+          orgB: data[0].name.includes("orgB") ? data[0].id : data[1].id,
         };
-      })
+      }),
     ),
     testCase(
       "create auth users",
@@ -80,7 +83,7 @@ export const suite02_seed = Effect.gen(function* () {
           const { data, error } = await admin.auth.admin.createUser({
             email,
             password,
-            email_confirm: true
+            email_confirm: true,
           });
           if (error) {
             const existingId = await findUserIdByEmail(email);
@@ -88,7 +91,7 @@ export const suite02_seed = Effect.gen(function* () {
               // Ensure credentials match expected env (important after teardown/reseed loops)
               const upd = await admin.auth.admin.updateUserById(existingId, {
                 password,
-                email_confirm: true
+                email_confirm: true,
               });
               if (upd.error) throw new Error(fmtSupabaseError(upd.error));
               return existingId;
@@ -99,45 +102,52 @@ export const suite02_seed = Effect.gen(function* () {
           return data.user.id;
         };
 
-        const uA = await mk(must("E2E_USER_A_EMAIL"), must("E2E_USER_A_PASSWORD"));
-        const aA = await mk(must("E2E_ADMIN_A_EMAIL"), must("E2E_ADMIN_A_PASSWORD"));
-        const uB = await mk(must("E2E_USER_B_EMAIL"), must("E2E_USER_B_PASSWORD"));
+        const uA = await mk(
+          must("E2E_USER_A_EMAIL"),
+          must("E2E_USER_A_PASSWORD"),
+        );
+        const aA = await mk(
+          must("E2E_ADMIN_A_EMAIL"),
+          must("E2E_ADMIN_A_PASSWORD"),
+        );
+        const uB = await mk(
+          must("E2E_USER_B_EMAIL"),
+          must("E2E_USER_B_PASSWORD"),
+        );
 
         (globalThis as any).__USER_IDS__ = { uA, aA, uB };
-      })
+      }),
     ),
     testCase(
       "insert profiles",
       tryP(async () => {
         const orgIds = (globalThis as any).__ORG_IDS__;
         const users = (globalThis as any).__USER_IDS__;
-        const { error } = await admin
-          .from("profiles")
-          .upsert(
-            [
-              {
-                user_id: users.uA,
-                org_id: orgIds.orgA,
-                role: "member",
-                test_run_id: cfg.TEST_RUN_ID
-              },
-              {
-                user_id: users.aA,
-                org_id: orgIds.orgA,
-                role: "admin",
-                test_run_id: cfg.TEST_RUN_ID
-              },
-              {
-                user_id: users.uB,
-                org_id: orgIds.orgB,
-                role: "member",
-                test_run_id: cfg.TEST_RUN_ID
-              }
-            ],
-            { onConflict: "user_id" }
-          );
+        const { error } = await admin.from("profiles").upsert(
+          [
+            {
+              user_id: users.uA,
+              org_id: orgIds.orgA,
+              role: "member",
+              test_run_id: cfg.TEST_RUN_ID,
+            },
+            {
+              user_id: users.aA,
+              org_id: orgIds.orgA,
+              role: "admin",
+              test_run_id: cfg.TEST_RUN_ID,
+            },
+            {
+              user_id: users.uB,
+              org_id: orgIds.orgB,
+              role: "member",
+              test_run_id: cfg.TEST_RUN_ID,
+            },
+          ],
+          { onConflict: "user_id" },
+        );
         if (error) throw new Error(fmtSupabaseError(error));
-      })
+      }),
     ),
     testCase(
       "seed baseline rows (orgB marker, docs, places)",
@@ -147,32 +157,37 @@ export const suite02_seed = Effect.gen(function* () {
 
         // Make seed idempotent: wipe baseline rows for this test_run_id, then reinsert.
         {
-          const delDocs = await admin.from("docs").delete().eq("test_run_id", cfg.TEST_RUN_ID);
+          const delDocs = await admin
+            .from("docs")
+            .delete()
+            .eq("test_run_id", cfg.TEST_RUN_ID);
           if (delDocs.error) throw new Error(fmtSupabaseError(delDocs.error));
 
-          const delPlaces = await admin.from("places").delete().eq("test_run_id", cfg.TEST_RUN_ID);
-          if (delPlaces.error) throw new Error(fmtSupabaseError(delPlaces.error));
+          const delPlaces = await admin
+            .from("places")
+            .delete()
+            .eq("test_run_id", cfg.TEST_RUN_ID);
+          if (delPlaces.error)
+            throw new Error(fmtSupabaseError(delPlaces.error));
 
           // marker item is upserted below; other items are generated during tests.
         }
 
         // orgB-only marker item (idempotent via unique index)
         {
-          const { error } = await admin
-            .from("items")
-            .upsert(
-              {
-                org_id: orgIds.orgB,
-                title: "ORG_B_MARKER",
-                qty: 1,
-                status: "open",
-                tags: ["marker"],
-                meta: { marker: true },
-                test_run_id: cfg.TEST_RUN_ID,
-                created_by: users.uB
-              },
-              { onConflict: "org_id,title,test_run_id" }
-            );
+          const { error } = await admin.from("items").upsert(
+            {
+              org_id: orgIds.orgB,
+              title: "ORG_B_MARKER",
+              qty: 1,
+              status: "open",
+              tags: ["marker"],
+              meta: { marker: true },
+              test_run_id: cfg.TEST_RUN_ID,
+              created_by: users.uB,
+            },
+            { onConflict: "org_id,title,test_run_id" },
+          );
           if (error) throw new Error(fmtSupabaseError(error));
         }
 
@@ -184,15 +199,15 @@ export const suite02_seed = Effect.gen(function* () {
               title: "Battery health report",
               body: "This doc mentions battery multiple times. battery battery.",
               test_run_id: cfg.TEST_RUN_ID,
-              created_by: users.uA
+              created_by: users.uA,
             },
             {
               org_id: orgIds.orgA,
               title: "Unrelated title",
               body: "battery",
               test_run_id: cfg.TEST_RUN_ID,
-              created_by: users.uA
-            }
+              created_by: users.uA,
+            },
           ]);
           if (error) throw new Error(fmtSupabaseError(error));
         }
@@ -206,7 +221,7 @@ export const suite02_seed = Effect.gen(function* () {
               lat: 12.9716,
               lon: 77.5946,
               test_run_id: cfg.TEST_RUN_ID,
-              created_by: users.uA
+              created_by: users.uA,
             },
             {
               org_id: orgIds.orgA,
@@ -214,12 +229,12 @@ export const suite02_seed = Effect.gen(function* () {
               lat: 28.6139,
               lon: 77.209,
               test_run_id: cfg.TEST_RUN_ID,
-              created_by: users.uA
-            }
+              created_by: users.uA,
+            },
           ]);
           if (error) throw new Error(fmtSupabaseError(error));
         }
-      })
+      }),
     ),
     testCase(
       "write seed context file",
@@ -233,10 +248,10 @@ export const suite02_seed = Effect.gen(function* () {
 
         await Bun.write(
           `reports/seed-${cfg.TEST_RUN_ID}.json`,
-          JSON.stringify({ orgIds, userIds }, null, 2)
+          JSON.stringify({ orgIds, userIds }, null, 2),
         );
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "02_seed", cases } satisfies SuiteResult;

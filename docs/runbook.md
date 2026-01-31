@@ -1,12 +1,14 @@
 # Supabase Feature Harness (local)
 
 ## Prereqs
+
 - Bun installed
 - supabase-cli installed
 - Xcode (iOS) + Android Studio/SDK (Android)
 - Node present (RN/Detox toolchains still use it)
 
 ## First-time setup
+
 ```bash
 cd supabase-feature-tests
 cp .env.example .env
@@ -16,6 +18,7 @@ bun run backend:all
 ```
 
 (Expanded form)
+
 ```bash
 # Start Supabase stack
 bun run supabase:start
@@ -34,14 +37,18 @@ bun run test
 ```
 
 ## E2E (Detox)
+
 ### iOS
+
 ```bash
 bun run mobile:build:ios:detox
 bun run e2e:ios
 ```
 
 ### Android
+
 Android emulator must reach host Supabase via `10.0.2.2`.
+
 ```bash
 bun run mobile:build:android:detox
 bun run e2e:android
@@ -57,25 +64,31 @@ bun run typecheck
 CI (GitHub Actions): `.github/workflows/ci.yml` runs `lint` + `typecheck`.
 
 ## Reports / diagnostics
+
 Backend harness writes:
+
 - `apps/harness/reports/report-$TEST_RUN_ID.json`
 - `apps/harness/reports/summary-$TEST_RUN_ID.json`
 
 The summary includes:
+
 - `suiteTimings` (ms)
 - `diagnostics` (Supabase URL, DB host/port/db/user, Node version, git SHA)
 
 For a human-friendly view:
+
 ```bash
 cd apps/harness
 bun run report:pretty
 ```
 
 ## Troubleshooting
+
 - **Android can’t reach Supabase**: ensure app uses `http://10.0.2.2:54321` (shown via `debug.supabaseUrl` label in app).
 - **RLS tests failing**: ensure tests use anon/auth client; admin client is only for seed/teardown.
 - **Realtime not receiving**: verify `ALTER PUBLICATION supabase_realtime ADD TABLE ...` ran in migrations.
 - **Detox flaky selectors**: all interactive elements must have stable `testID` from `src/e2eIds.ts`.
 
 ## Turbo cache sanity check (worktrees)
+
 See `docs/agents.md`.

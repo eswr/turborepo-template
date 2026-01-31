@@ -9,7 +9,7 @@ import { testCase } from "./_util";
 const tryP = <T>(fn: () => Promise<T>) =>
   Effect.tryPromise({
     try: fn,
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const suite06_notify = Effect.gen(function* () {
@@ -29,7 +29,7 @@ export const suite06_notify = Effect.gen(function* () {
             const payloadP = new Promise<string>((resolve, reject) => {
               const t = setTimeout(
                 () => reject(new Error("timed out waiting for notify")),
-                5000
+                5000,
               );
               c.once("notification", (m: any) => {
                 clearTimeout(t);
@@ -40,19 +40,24 @@ export const suite06_notify = Effect.gen(function* () {
             await c.query(
               `insert into public.items(org_id,title,qty,status,tags,meta,test_run_id,created_by)
                values ($1,$2,1,'open','{}'::text[],'{}'::jsonb,$3,$4)`,
-              [orgIds.orgA, `notify-${Date.now()}`, cfg.TEST_RUN_ID, userIds.uA]
+              [
+                orgIds.orgA,
+                `notify-${Date.now()}`,
+                cfg.TEST_RUN_ID,
+                userIds.uA,
+              ],
             );
 
             const payload = await payloadP;
             if (!payload.includes(cfg.TEST_RUN_ID)) {
               throw new Error(
-                `notify payload did not include test_run_id: ${payload}`
+                `notify payload did not include test_run_id: ${payload}`,
               );
             }
-          })
+          }),
         );
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "06_notify", cases } satisfies SuiteResult;

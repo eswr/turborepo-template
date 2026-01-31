@@ -4,7 +4,9 @@ import { AppConfig } from "./AppConfig";
 import { service } from "./service";
 
 export type PgDirect = {
-  withClient: <A>(f: (c: pg.PoolClient) => Promise<A>) => Effect.Effect<A, Error>;
+  withClient: <A>(
+    f: (c: pg.PoolClient) => Promise<A>,
+  ) => Effect.Effect<A, Error>;
 };
 
 export const PgDirect = Context.GenericTag<PgDirect>("harness/PgDirect");
@@ -19,16 +21,16 @@ export const PgDirectLive = Layer.effect(
       Effect.acquireUseRelease(
         Effect.tryPromise({
           try: () => pool.connect(),
-          catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+          catch: (e) => (e instanceof Error ? e : new Error(String(e))),
         }),
         (c: pg.PoolClient) =>
           Effect.tryPromise({
             try: () => f(c),
-            catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+            catch: (e) => (e instanceof Error ? e : new Error(String(e))),
           }),
-        (c: pg.PoolClient) => Effect.sync(() => c.release())
+        (c: pg.PoolClient) => Effect.sync(() => c.release()),
       );
 
     return { withClient };
-  })
+  }),
 );

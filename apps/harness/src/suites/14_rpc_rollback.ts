@@ -14,7 +14,7 @@ const env = (k: string) => {
 const tryP = <T>(fn: () => Promise<T>) =>
   Effect.tryPromise({
     try: fn,
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 // Negative-path atomicity: force a constraint failure inside the RPC and verify no audit row is created.
@@ -28,7 +28,7 @@ export const suite14_rpc_rollback = Effect.gen(function* () {
       tryP(async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
-          password: env("E2E_USER_A_PASSWORD")
+          password: env("E2E_USER_A_PASSWORD"),
         });
 
         const title = `rpc-bad-${Date.now()}`;
@@ -40,7 +40,7 @@ export const suite14_rpc_rollback = Effect.gen(function* () {
           p_status: "open",
           p_tags: [],
           p_meta: { via: "rpc" },
-          p_test_run_id: cfg.TEST_RUN_ID
+          p_test_run_id: cfg.TEST_RUN_ID,
         });
 
         if (!bad.error) throw new Error("expected RPC to fail, got success");
@@ -57,8 +57,8 @@ export const suite14_rpc_rollback = Effect.gen(function* () {
         if ((q.data ?? []).length !== 0) {
           throw new Error("expected 0 audit rows for failed RPC");
         }
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "14_rpc_rollback", cases } satisfies SuiteResult;

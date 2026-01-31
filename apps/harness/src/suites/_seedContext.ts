@@ -3,7 +3,9 @@ export type SeedContext = {
   userIds: { uA: string; aA: string; uB: string };
 };
 
-export const readSeedContext = async (testRunId: string): Promise<SeedContext> => {
+export const readSeedContext = async (
+  testRunId: string,
+): Promise<SeedContext> => {
   const fs = await import("node:fs/promises");
   const p = `reports/seed-${testRunId}.json`;
   const txt = await fs.readFile(p, "utf8");

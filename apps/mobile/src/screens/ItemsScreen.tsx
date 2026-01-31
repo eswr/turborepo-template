@@ -29,7 +29,7 @@ export const ItemsScreen: React.FC = () => {
       status: "open",
       tags: ["a"],
       meta: { priority: "high" },
-      test_run_id: process.env.TEST_RUN_ID || "local"
+      test_run_id: process.env.TEST_RUN_ID || "local",
     });
     if (error) setErr(error.message);
     await refresh();
@@ -43,7 +43,7 @@ export const ItemsScreen: React.FC = () => {
       status: "open",
       tags: [],
       meta: {},
-      test_run_id: process.env.TEST_RUN_ID || "local"
+      test_run_id: process.env.TEST_RUN_ID || "local",
     });
     if (error) setErr(error.message);
     await refresh();

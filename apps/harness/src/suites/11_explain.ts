@@ -14,7 +14,9 @@ export const suite11_explain = Effect.gen(function* () {
     testCase(
       "EXPLAIN plan references JSONB GIN index (best-effort)",
       pg.withClient(async (c) => {
-        const { orgIds, userIds: users } = await readSeedContext(cfg.TEST_RUN_ID);
+        const { orgIds, userIds: users } = await readSeedContext(
+          cfg.TEST_RUN_ID,
+        );
 
         // insert enough rows to encourage index usage
         await c.query("set local synchronous_commit = off");
@@ -27,8 +29,8 @@ export const suite11_explain = Effect.gen(function* () {
               `plan-${cfg.TEST_RUN_ID}-${i}-${Date.now()}`,
               JSON.stringify({ priority: i % 2 === 0 ? "high" : "low" }),
               cfg.TEST_RUN_ID,
-              users.uA
-            ]
+              users.uA,
+            ],
           );
         }
 
@@ -36,10 +38,12 @@ export const suite11_explain = Effect.gen(function* () {
           `explain (analyze, buffers, format text)
            select * from public.items
            where org_id = $1 and test_run_id = $2 and meta @> '{"priority":"high"}'::jsonb`,
-          [orgIds.orgA, cfg.TEST_RUN_ID]
+          [orgIds.orgA, cfg.TEST_RUN_ID],
         );
 
-        const txt = exp.rows.map((r: any) => r["QUERY PLAN"] as string).join("\n");
+        const txt = exp.rows
+          .map((r: any) => r["QUERY PLAN"] as string)
+          .join("\n");
 
         // Planner choice is environment-dependent; validate that:
         // - query ran under EXPLAIN ANALYZE
@@ -50,8 +54,8 @@ export const suite11_explain = Effect.gen(function* () {
         }
         // Don't assert scan type (seq vs index) because tiny local tables often choose Seq Scan.
         // If we ever want to force GIN/bitmap, we can tweak planner GUCs.
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "11_explain", cases } satisfies SuiteResult;

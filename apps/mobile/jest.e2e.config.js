@@ -3,5 +3,5 @@ module.exports = {
   testEnvironment: "node",
   testTimeout: 120000,
   testMatch: ["**/*.e2e.ts"],
-  setupFilesAfterEnv: ["<rootDir>/e2e/init.e2e.ts"]
+  setupFilesAfterEnv: ["<rootDir>/e2e/init.e2e.ts"],
 };

@@ -1,16 +1,17 @@
 {
   "name": "supabase-feature-tests",
   "private": true,
-  "packageManager": "bun@1.1.0",
+  "packageManager": "bun@1.3.8",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
     "fmt": "bunx prettier -w .",
+    "fmt:check": "bunx prettier -c .",
     "lint": "turbo run lint --ui=stream",
     "typecheck": "turbo run typecheck --ui=stream",
-    "quality": "bun run lint && bun run typecheck",
+    "quality": "bun run fmt:check && bun run lint && bun run typecheck",
     "supabase:start": "turbo run supabase:start --ui=stream",
     "db:migrate": "turbo run db:migrate --ui=stream",
     "types:gen": "turbo run types:gen --ui=stream",

@@ -7,5 +7,5 @@ export const fileExists = (path: string) =>
       await fs.access(path);
       return true;
     },
-    catch: () => false
+    catch: () => false,
   });

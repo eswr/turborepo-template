@@ -2,12 +2,7 @@ import { device } from "detox";
 import { Effect } from "effect";
 import { e2eIds } from "../src/e2eIds";
 import { runE2E } from "./_run";
-import {
-  expectVisibleId,
-  tapId,
-  typeTextId,
-  waitVisibleId
-} from "./_effect";
+import { expectVisibleId, tapId, typeTextId, waitVisibleId } from "./_effect";
 
 const env = (k: string) => {
   const v = process.env[k];
@@ -35,7 +30,7 @@ describe("auth", () => {
 
         // Items screen should be reachable after auth.
         yield* waitVisibleId(e2eIds.itemsList, 20_000);
-      })
+      }),
     );
   });
 });

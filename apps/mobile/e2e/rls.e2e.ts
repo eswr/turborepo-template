@@ -15,7 +15,7 @@ describe("rls", () => {
       Effect.gen(function* () {
         // Seed inserts orgB-only marker item title; userA should never see it.
         yield* expectTextNotVisible("ORG_B_MARKER");
-      })
+      }),
     );
   });
 });

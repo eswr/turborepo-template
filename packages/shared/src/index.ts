@@ -7,7 +7,9 @@ export class AuthError extends Data.TaggedError("AuthError")<{
   readonly message: string;
 }> {}
 
-export class ConstraintViolation extends Data.TaggedError("ConstraintViolation")<{
+export class ConstraintViolation extends Data.TaggedError(
+  "ConstraintViolation",
+)<{
   readonly message: string;
 }> {}
 
@@ -29,7 +31,7 @@ export type ItemStatus = S.Schema.Type<typeof ItemStatus>;
 export const Org = S.Struct({
   id: S.UUID,
   name: S.String,
-  test_run_id: S.String
+  test_run_id: S.String,
 });
 export type Org = S.Schema.Type<typeof Org>;
 
@@ -38,7 +40,7 @@ export const Profile = S.Struct({
   user_id: S.UUID,
   org_id: S.UUID,
   role: S.Literal("member", "admin"),
-  test_run_id: S.String
+  test_run_id: S.String,
 });
 export type Profile = S.Schema.Type<typeof Profile>;
 
@@ -50,7 +52,7 @@ export const Item = S.Struct({
   status: ItemStatus,
   tags: S.Array(S.String),
   meta: S.Unknown,
-  test_run_id: S.String
+  test_run_id: S.String,
 });
 export type Item = S.Schema.Type<typeof Item>;
 
@@ -58,7 +60,7 @@ export const MessageRow = S.Struct({
   id: S.UUID,
   org_id: S.UUID,
   body: S.String,
-  test_run_id: S.String
+  test_run_id: S.String,
 });
 export type MessageRow = S.Schema.Type<typeof MessageRow>;
 
@@ -67,7 +69,7 @@ export const DocRow = S.Struct({
   org_id: S.UUID,
   title: S.String,
   body: S.String,
-  test_run_id: S.String
+  test_run_id: S.String,
 });
 export type DocRow = S.Schema.Type<typeof DocRow>;
 
@@ -76,6 +78,6 @@ export const PlaceRow = S.Struct({
   org_id: S.UUID,
   name: S.String,
   // geography is DB-side; client typically passes lat/lon
-  test_run_id: S.String
+  test_run_id: S.String,
 });
 export type PlaceRow = S.Schema.Type<typeof PlaceRow>;

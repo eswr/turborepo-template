@@ -23,8 +23,8 @@ export const collectDiagnostics = async (): Promise<Diagnostics> => {
     node: {
       version: process.version,
       platform: process.platform,
-      arch: process.arch
-    }
+      arch: process.arch,
+    },
   };
 
   // DATABASE_URL: redact password by ignoring it.
@@ -38,7 +38,9 @@ export const collectDiagnostics = async (): Promise<Diagnostics> => {
         port: Number.isFinite(port) ? port : undefined,
         database: u.pathname?.replace(/^\//, "") || undefined,
         user: redactUser(u.username),
-        ssl: u.searchParams.get("sslmode") ? u.searchParams.get("sslmode") !== "disable" : undefined
+        ssl: u.searchParams.get("sslmode")
+          ? u.searchParams.get("sslmode") !== "disable"
+          : undefined,
       };
     } catch {
       // ignore
@@ -50,7 +52,7 @@ export const collectDiagnostics = async (): Promise<Diagnostics> => {
     const p = Bun.spawnSync(["git", "rev-parse", "HEAD"], {
       cwd: new URL("..", import.meta.url).pathname,
       stdout: "pipe",
-      stderr: "ignore"
+      stderr: "ignore",
     });
     if (p.exitCode === 0) {
       const sha = Buffer.from(p.stdout).toString("utf8").trim();

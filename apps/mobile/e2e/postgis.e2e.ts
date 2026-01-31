@@ -12,7 +12,7 @@ describe("postgis", () => {
       Effect.gen(function* () {
         yield* loginUserA();
         yield* navTo("Geo", e2eIds.geoSearchButton);
-      })
+      }),
     );
   });
 
@@ -23,7 +23,7 @@ describe("postgis", () => {
         yield* expectVisibleId(e2eIds.geoResults);
         // deterministic seed expects PlaceA near Bangalore, PlaceFar excluded
         yield* expectTextId(e2eIds.geoResults, "PlaceA");
-      })
+      }),
     );
   });
 });

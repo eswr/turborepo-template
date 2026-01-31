@@ -14,7 +14,7 @@ const env = (k: string) => {
 const tryP = <T>(fn: () => Promise<T>) =>
   Effect.tryPromise({
     try: fn,
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const suite04_constraints = Effect.gen(function* () {
@@ -27,7 +27,7 @@ export const suite04_constraints = Effect.gen(function* () {
       tryP(async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
-          password: env("E2E_USER_A_PASSWORD")
+          password: env("E2E_USER_A_PASSWORD"),
         });
 
         const { error } = await client.from("items").insert({
@@ -36,18 +36,18 @@ export const suite04_constraints = Effect.gen(function* () {
           status: "open",
           tags: [],
           meta: {},
-          test_run_id: cfg.TEST_RUN_ID
+          test_run_id: cfg.TEST_RUN_ID,
         });
 
         if (!error) throw new Error("expected constraint violation, got none");
-      })
+      }),
     ),
     testCase(
       "unique (org_id,title,test_run_id) enforced",
       tryP(async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
-          password: env("E2E_USER_A_PASSWORD")
+          password: env("E2E_USER_A_PASSWORD"),
         });
 
         const title = `dup-title-${Date.now()}`;
@@ -57,7 +57,7 @@ export const suite04_constraints = Effect.gen(function* () {
           status: "open",
           tags: [],
           meta: {},
-          test_run_id: cfg.TEST_RUN_ID
+          test_run_id: cfg.TEST_RUN_ID,
         };
 
         const a = await client.from("items").insert(row);
@@ -65,8 +65,8 @@ export const suite04_constraints = Effect.gen(function* () {
 
         const b = await client.from("items").insert(row);
         if (!b.error) throw new Error("expected unique violation, got none");
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "04_constraints", cases } satisfies SuiteResult;

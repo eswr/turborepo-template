@@ -23,5 +23,5 @@ export const navTo = (tabLabel: string, expectedTestId: string) =>
       const mod = await import("./_nav");
       await mod.navTo(tabLabel, expectedTestId);
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });

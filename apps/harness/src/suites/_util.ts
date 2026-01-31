@@ -18,10 +18,10 @@ export const testCase = <A, E, R>(name: string, eff: Effect.Effect<A, E, R>) =>
               ? `${e.name}: ${e.message}\n${e.stack ?? ""}`
               : typeof e === "object"
                 ? JSON.stringify(e)
-                : String(e)
+                : String(e),
         } satisfies TestCaseResult;
       }
 
       return { name, status: "pass", durationMs } satisfies TestCaseResult;
-    })
+    }),
   );

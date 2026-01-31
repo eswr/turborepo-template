@@ -17,7 +17,7 @@ export const suite17_reseed_twice = Effect.gen(function* () {
         // IMPORTANT: run in the current Effect environment (no Effect.runPromise).
         yield* suite02_seed;
         yield* suite02_seed;
-      })
+      }),
     ),
     testCase(
       "post-reseed invariants: orgs/docs/places stable",
@@ -28,10 +28,11 @@ export const suite17_reseed_twice = Effect.gen(function* () {
               .from("orgs")
               .select("id", { head: true, count: "exact" })
               .eq("test_run_id", cfg.TEST_RUN_ID),
-          catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+          catch: (e) => (e instanceof Error ? e : new Error(String(e))),
         });
         if (orgs.error) throw new Error(orgs.error.message);
-        if ((orgs.count ?? 0) !== 2) throw new Error(`expected 2 orgs, got ${orgs.count}`);
+        if ((orgs.count ?? 0) !== 2)
+          throw new Error(`expected 2 orgs, got ${orgs.count}`);
 
         const docs = yield* Effect.tryPromise({
           try: async () =>
@@ -39,10 +40,11 @@ export const suite17_reseed_twice = Effect.gen(function* () {
               .from("docs")
               .select("id", { head: true, count: "exact" })
               .eq("test_run_id", cfg.TEST_RUN_ID),
-          catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+          catch: (e) => (e instanceof Error ? e : new Error(String(e))),
         });
         if (docs.error) throw new Error(docs.error.message);
-        if ((docs.count ?? 0) !== 2) throw new Error(`expected 2 docs, got ${docs.count}`);
+        if ((docs.count ?? 0) !== 2)
+          throw new Error(`expected 2 docs, got ${docs.count}`);
 
         const places = yield* Effect.tryPromise({
           try: async () =>
@@ -50,12 +52,13 @@ export const suite17_reseed_twice = Effect.gen(function* () {
               .from("places")
               .select("id", { head: true, count: "exact" })
               .eq("test_run_id", cfg.TEST_RUN_ID),
-          catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+          catch: (e) => (e instanceof Error ? e : new Error(String(e))),
         });
         if (places.error) throw new Error(places.error.message);
-        if ((places.count ?? 0) !== 2) throw new Error(`expected 2 places, got ${places.count}`);
-      })
-    )
+        if ((places.count ?? 0) !== 2)
+          throw new Error(`expected 2 places, got ${places.count}`);
+      }),
+    ),
   ]);
 
   return { suite: "17_reseed_twice", cases } satisfies SuiteResult;

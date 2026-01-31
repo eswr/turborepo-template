@@ -12,7 +12,7 @@ describe("jsonb", () => {
       Effect.gen(function* () {
         yield* loginUserA();
         yield* navTo("JSONB", e2eIds.jsonbInsert);
-      })
+      }),
     );
   });
 
@@ -24,7 +24,7 @@ describe("jsonb", () => {
         yield* expectVisibleId(e2eIds.jsonbResults);
         // should be non-zero after insert
         yield* expectNotTextId(e2eIds.jsonbResults, "results: 0");
-      })
+      }),
     );
   });
 });

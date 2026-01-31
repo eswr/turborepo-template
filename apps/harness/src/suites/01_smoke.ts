@@ -15,14 +15,14 @@ export const suite01 = Effect.gen(function* () {
       pg.withClient(async (c) => {
         const r = await c.query("select 1 as one");
         if (r.rows?.[0]?.one !== 1) throw new Error("bad select");
-      })
+      }),
     ),
     testCase(
       "env:TEST_RUN_ID present",
       Effect.sync(() => {
         if (!cfg.TEST_RUN_ID) throw new Error("missing TEST_RUN_ID");
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "01_smoke", cases } satisfies SuiteResult;

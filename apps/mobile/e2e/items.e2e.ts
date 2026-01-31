@@ -12,7 +12,7 @@ describe("items", () => {
       Effect.gen(function* () {
         yield* loginUserA();
         yield* navTo("Items", e2eIds.itemsCreateValid);
-      })
+      }),
     );
   });
 
@@ -28,7 +28,7 @@ describe("items", () => {
         yield* expectVisibleId(e2eIds.itemsError);
         // error should be non-empty
         yield* expectNotTextId(e2eIds.itemsError, "");
-      })
+      }),
     );
   });
 });

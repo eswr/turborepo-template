@@ -13,7 +13,7 @@ export const GeoScreen: React.FC = () => {
     const { data, error } = await supabase.rpc("search_places_within_radius", {
       p_lat: 12.9716,
       p_lon: 77.5946,
-      p_radius_m: 2000
+      p_radius_m: 2000,
     });
     if (error) {
       setErr(error.message);
@@ -25,7 +25,11 @@ export const GeoScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 16, gap: 12 }}>
-      <Button testID={e2eIds.geoSearchButton} title="Radius search" onPress={search} />
+      <Button
+        testID={e2eIds.geoSearchButton}
+        title="Radius search"
+        onPress={search}
+      />
       {err ? <Text style={{ color: "red" }}>{err}</Text> : null}
       <Text testID={e2eIds.geoResults}>{names.join(", ")}</Text>
     </View>

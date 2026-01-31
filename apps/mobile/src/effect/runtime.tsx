@@ -10,7 +10,7 @@ type Ctx = {
 const RuntimeCtx = createContext<Ctx | null>(null);
 
 export const EffectRuntimeProvider: React.FC<React.PropsWithChildren> = ({
-  children
+  children,
 }) => {
   const cfg = supabaseConfig();
 
@@ -18,10 +18,10 @@ export const EffectRuntimeProvider: React.FC<React.PropsWithChildren> = ({
     () =>
       createClient(cfg.url, cfg.anonKey, {
         auth: {
-          persistSession: true
-        }
+          persistSession: true,
+        },
       }),
-    [cfg.url, cfg.anonKey]
+    [cfg.url, cfg.anonKey],
   );
 
   return (

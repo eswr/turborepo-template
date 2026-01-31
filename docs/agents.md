@@ -1,6 +1,7 @@
 # Agents / Dev Notes
 
 ## Turbo cache sanity check via git worktrees
+
 Goal: ensure purely deterministic tasks hit cache across worktrees.
 
 ```bash
@@ -22,7 +23,9 @@ bun run typecheck
 Expect Turbo logs indicating cache hits.
 
 ## Non-cacheable tasks
+
 The following are intentionally `cache: false`:
+
 - supabase:start
 - db:migrate
 - seed

@@ -25,5 +25,5 @@ export const e2eIds = {
   ftsResults: "fts.results",
 
   geoSearchButton: "geo.searchButton",
-  geoResults: "geo.results"
+  geoResults: "geo.results",
 } as const;

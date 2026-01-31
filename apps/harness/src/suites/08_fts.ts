@@ -22,7 +22,7 @@ export const suite08_fts = Effect.gen(function* () {
         try: async () => {
           await client.auth.signInWithPassword({
             email: env("E2E_USER_A_EMAIL"),
-            password: env("E2E_USER_A_PASSWORD")
+            password: env("E2E_USER_A_PASSWORD"),
           });
 
           // Preflight: ensure seed baseline exists
@@ -34,20 +34,25 @@ export const suite08_fts = Effect.gen(function* () {
             if (pre.error) throw new Error(pre.error.message);
             if ((pre.count ?? 0) < 2) {
               throw new Error(
-                `seed missing: expected >=2 docs for ${cfg.TEST_RUN_ID}, got ${pre.count}`
+                `seed missing: expected >=2 docs for ${cfg.TEST_RUN_ID}, got ${pre.count}`,
               );
             }
           }
 
-          const { data, error } = await client.rpc("search_docs", { p_query: "battery" });
+          const { data, error } = await client.rpc("search_docs", {
+            p_query: "battery",
+          });
           if (error) throw new Error(error.message);
 
           const rows = (data ?? []) as Array<{ title: string; rank: number }>;
-          if (rows.length < 2) throw new Error(`expected >=2 search results, got ${rows.length}`);
+          if (rows.length < 2)
+            throw new Error(`expected >=2 search results, got ${rows.length}`);
 
           const top = rows[0];
           if (!top.title.toLowerCase().includes("battery")) {
-            throw new Error(`expected top result to be title-hit doc, got: ${top.title}`);
+            throw new Error(
+              `expected top result to be title-hit doc, got: ${top.title}`,
+            );
           }
 
           // ensure ranks are non-increasing
@@ -57,8 +62,8 @@ export const suite08_fts = Effect.gen(function* () {
             }
           }
         },
-        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
-      })
+        catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+      }),
     ),
     testCase(
       "FTS query for nonsense returns empty",
@@ -66,19 +71,20 @@ export const suite08_fts = Effect.gen(function* () {
         try: async () => {
           await client.auth.signInWithPassword({
             email: env("E2E_USER_A_EMAIL"),
-            password: env("E2E_USER_A_PASSWORD")
+            password: env("E2E_USER_A_PASSWORD"),
           });
 
           const { data, error } = await client.rpc("search_docs", {
-            p_query: "zzzz_nonexistent_token"
+            p_query: "zzzz_nonexistent_token",
           });
           if (error) throw new Error(error.message);
           const rows = (data ?? []) as Array<any>;
-          if (rows.length !== 0) throw new Error(`expected 0 results, got ${rows.length}`);
+          if (rows.length !== 0)
+            throw new Error(`expected 0 results, got ${rows.length}`);
         },
-        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
-      })
-    )
+        catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+      }),
+    ),
   ]);
 
   return { suite: "08_fts", cases } satisfies SuiteResult;

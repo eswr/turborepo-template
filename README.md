@@ -3,6 +3,7 @@
 This repo is a **deterministic, local-first feature test harness** for Supabase/Postgres projects.
 
 It provides:
+
 - **Backend harness** (Bun + Effect-TS) exercising Postgres features (RLS, JSONB/GIN, FTS, PostGIS, NOTIFY, locks, EXPLAIN, RPC atomicity/rollback, FK, etc)
 - **Mobile app** (React Native) with **Detox E2E** against the same seeded local Supabase
 - **Turborepo** task graph for reproducible workflows
@@ -15,6 +16,10 @@ cp .env.example .env
 
 bun install
 
+# One-shot backend setup + run
+bun run backend:all
+
+# (Expanded)
 # Bring up local Supabase
 bun run supabase:start
 
@@ -36,18 +41,21 @@ bun run report:latest
 ## E2E (Detox)
 
 iOS:
+
 ```bash
 bun run mobile:build:ios:detox
 bun run e2e:ios
 ```
 
 Android:
+
 ```bash
 bun run mobile:build:android:detox
 bun run e2e:android
 ```
 
 ## Notes
+
 - Tasks that depend on live DB state are intentionally `cache: false` in `turbo.json`.
 - Reports are written into `apps/harness/reports/`.
 

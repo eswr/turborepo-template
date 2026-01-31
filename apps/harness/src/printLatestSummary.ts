@@ -13,7 +13,10 @@ try {
   const fs = await import("node:fs/promises");
   const entries = await fs.readdir(dir, { withFileTypes: true });
   const summaries = entries
-    .filter((e) => e.isFile() && e.name.startsWith("summary-") && e.name.endsWith(".json"))
+    .filter(
+      (e) =>
+        e.isFile() && e.name.startsWith("summary-") && e.name.endsWith(".json"),
+    )
     .map((e) => e.name);
 
   if (summaries.length === 0) {
@@ -28,7 +31,7 @@ try {
     summaries.map(async (name) => {
       const st = await fs.stat(`${dir}/${name}`);
       return { name, mtimeMs: st.mtimeMs };
-    })
+    }),
   );
   withStat.sort((a, b) => b.mtimeMs - a.mtimeMs);
 
@@ -38,7 +41,7 @@ try {
 
   if (filtered.length === 0) {
     console.error(
-      `No summary files within REPORT_MAX_AGE_SEC=${maxAgeSec} seconds in reports/`
+      `No summary files within REPORT_MAX_AGE_SEC=${maxAgeSec} seconds in reports/`,
     );
     process.exit(1);
   }

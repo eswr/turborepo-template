@@ -25,7 +25,7 @@ export const RealtimeScreen: React.FC = () => {
         (payload: any) => {
           const body = (payload.new as any)?.body;
           if (typeof body === "string") setLast(body);
-        }
+        },
       )
       .subscribe();
 
@@ -38,7 +38,7 @@ export const RealtimeScreen: React.FC = () => {
     const body = `msg-${Date.now()}`;
     await supabase.from("messages").insert({
       body,
-      test_run_id: process.env.TEST_RUN_ID || "local"
+      test_run_id: process.env.TEST_RUN_ID || "local",
     });
   };
 

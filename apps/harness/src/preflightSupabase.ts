@@ -17,5 +17,5 @@ export const preflightSupabase = (databaseUrl: string) =>
         await pool.end();
       }
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });

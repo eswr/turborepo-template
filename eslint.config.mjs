@@ -10,8 +10,8 @@ export default [
       "**/build/**",
       "**/.turbo/**",
       "**/reports/**",
-      "**/coverage/**"
-    ]
+      "**/coverage/**",
+    ],
   },
 
   js.configs.recommended,
@@ -23,8 +23,8 @@ export default [
     languageOptions: {
       globals: {
         ...globals.node,
-        ...globals.browser
-      }
+        ...globals.browser,
+      },
     },
     rules: {
       // This repo is intentionally pragmatic for tests/harness.
@@ -32,17 +32,17 @@ export default [
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",
-        { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
-      ]
-    }
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+    },
   },
 
   {
     files: ["apps/mobile/**/*.{ts,tsx}"],
     languageOptions: {
       globals: {
-        ...globals.jest
-      }
-    }
-  }
+        ...globals.jest,
+      },
+    },
+  },
 ];

@@ -8,7 +8,11 @@ import { testCase } from "./_util";
 
 const isOffline = (e: unknown) => {
   const msg = e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e);
-  return msg.includes("Unable to connect") || msg.includes("fetch failed") || msg.includes("ECONN");
+  return (
+    msg.includes("Unable to connect") ||
+    msg.includes("fetch failed") ||
+    msg.includes("ECONN")
+  );
 };
 
 const tryP = <T>(fn: () => Promise<T>) =>
@@ -22,7 +26,7 @@ const tryP = <T>(fn: () => Promise<T>) =>
         throw e;
       }
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const suite13_teardown = Effect.gen(function* () {
@@ -38,7 +42,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete audit_log",
@@ -48,7 +52,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete item_comments",
@@ -58,7 +62,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete items",
@@ -68,7 +72,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete docs",
@@ -78,7 +82,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete places",
@@ -88,7 +92,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete profiles",
@@ -98,7 +102,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete orgs",
@@ -108,7 +112,7 @@ export const suite13_teardown = Effect.gen(function* () {
           .delete()
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (error) throw new Error(error.message);
-      })
+      }),
     ),
     testCase(
       "teardown: delete auth users",
@@ -121,7 +125,7 @@ export const suite13_teardown = Effect.gen(function* () {
           const { error } = await admin.auth.admin.deleteUser(id);
           if (error) throw new Error(error.message);
         }
-      })
+      }),
     ),
     testCase(
       "teardown: verify TEST_RUN_ID rows are gone (tables)",
@@ -134,7 +138,7 @@ export const suite13_teardown = Effect.gen(function* () {
           "docs",
           "places",
           "profiles",
-          "orgs"
+          "orgs",
         ] as const;
 
         for (const t of tables) {
@@ -143,9 +147,10 @@ export const suite13_teardown = Effect.gen(function* () {
             .select("id", { head: true, count: "exact" })
             .eq("test_run_id", cfg.TEST_RUN_ID);
           if (error) throw new Error(`${t}: ${error.message}`);
-          if ((count ?? 0) !== 0) throw new Error(`${t}: expected 0 rows, got ${count}`);
+          if ((count ?? 0) !== 0)
+            throw new Error(`${t}: expected 0 rows, got ${count}`);
         }
-      })
+      }),
     ),
     testCase(
       "teardown: verify auth users deleted",
@@ -164,12 +169,16 @@ export const suite13_teardown = Effect.gen(function* () {
             }
             if (data?.user) throw new Error(`user still exists: ${id}`);
           } else {
-            const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
+            const { data, error } = await admin.auth.admin.listUsers({
+              page: 1,
+              perPage: 200,
+            });
             if (error) throw new Error(error.message);
-            if (data.users.some((u: any) => u.id === id)) throw new Error(`user still exists: ${id}`);
+            if (data.users.some((u: any) => u.id === id))
+              throw new Error(`user still exists: ${id}`);
           }
         }
-      })
+      }),
     ),
     testCase(
       "teardown: verify auth users deleted by email",
@@ -177,29 +186,33 @@ export const suite13_teardown = Effect.gen(function* () {
         const emails = [
           process.env.E2E_USER_A_EMAIL,
           process.env.E2E_ADMIN_A_EMAIL,
-          process.env.E2E_USER_B_EMAIL
+          process.env.E2E_USER_B_EMAIL,
         ].filter(Boolean) as string[];
 
         const target = new Set(emails.map((e) => e.toLowerCase()));
 
         // Scan first 3 pages (should be enough for local)
         for (let page = 1; page <= 3; page++) {
-          const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+          const { data, error } = await admin.auth.admin.listUsers({
+            page,
+            perPage: 200,
+          });
           if (error) throw new Error(error.message);
           for (const u of data.users) {
             const em = (u.email ?? "").toLowerCase();
-            if (target.has(em)) throw new Error(`user still exists by email: ${em}`);
+            if (target.has(em))
+              throw new Error(`user still exists by email: ${em}`);
           }
           if (!data.nextPage) break;
         }
-      })
+      }),
     ),
     testCase(
       "teardown: keep seed context file (for debugging)",
       tryP(async () => {
         // Intentionally do nothing. Keeping this file avoids races and helps debugging.
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "13_teardown", cases } satisfies SuiteResult;

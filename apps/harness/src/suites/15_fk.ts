@@ -14,7 +14,7 @@ const env = (k: string) => {
 const tryP = <T>(fn: () => Promise<T>) =>
   Effect.tryPromise({
     try: fn,
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 export const suite15_fk = Effect.gen(function* () {
@@ -27,7 +27,7 @@ export const suite15_fk = Effect.gen(function* () {
       tryP(async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
-          password: env("E2E_USER_A_PASSWORD")
+          password: env("E2E_USER_A_PASSWORD"),
         });
 
         // guaranteed non-existent UUID
@@ -36,12 +36,12 @@ export const suite15_fk = Effect.gen(function* () {
         const { error } = await client.from("item_comments").insert({
           item_id: fakeItemId,
           body: "hello",
-          test_run_id: cfg.TEST_RUN_ID
+          test_run_id: cfg.TEST_RUN_ID,
         });
 
         if (!error) throw new Error("expected FK violation, got none");
-      })
-    )
+      }),
+    ),
   ]);
 
   return { suite: "15_fk", cases } satisfies SuiteResult;

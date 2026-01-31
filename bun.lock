@@ -55,6 +55,9 @@
       "dependencies": {
         "effect": "^3.5.0",
       },
+      "devDependencies": {
+        "typescript": "^5.5.4",
+      },
     },
     "packages/shared": {
       "name": "@acme/shared",
@@ -62,6 +65,9 @@
       "dependencies": {
         "@effect/schema": "^0.72.0",
         "effect": "^3.5.0",
+      },
+      "devDependencies": {
+        "typescript": "^5.5.4",
       },
     },
     "packages/supabase-types": {

@@ -8,7 +8,7 @@ import { testCase } from "./_util";
 const tryP = <T>(fn: () => Promise<T>) =>
   Effect.tryPromise({
     try: fn,
-    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
 // This suite asserts that the seed step is safe to re-run.
@@ -26,9 +26,9 @@ export const suite16_seed_idempotent = Effect.gen(function* () {
           .upsert(
             [
               { name: `orgA-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID },
-              { name: `orgB-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID }
+              { name: `orgB-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID },
             ],
-            { onConflict: "test_run_id,name" }
+            { onConflict: "test_run_id,name" },
           )
           .select("id,name");
         if (error) throw new Error(error.message);
@@ -39,8 +39,9 @@ export const suite16_seed_idempotent = Effect.gen(function* () {
           .select("id", { head: true, count: "exact" })
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (cErr) throw new Error(cErr.message);
-        if ((count ?? 0) !== 2) throw new Error(`expected 2 orgs, got ${count}`);
-      })
+        if ((count ?? 0) !== 2)
+          throw new Error(`expected 2 orgs, got ${count}`);
+      }),
     ),
     testCase(
       "seed idempotency: baseline docs/places recreated",
@@ -52,16 +53,18 @@ export const suite16_seed_idempotent = Effect.gen(function* () {
           .select("id", { head: true, count: "exact" })
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (dErr) throw new Error(dErr.message);
-        if ((docsCount ?? 0) !== 2) throw new Error(`expected 2 docs baseline, got ${docsCount}`);
+        if ((docsCount ?? 0) !== 2)
+          throw new Error(`expected 2 docs baseline, got ${docsCount}`);
 
         const { count: placesCount, error: pErr } = await admin
           .from("places")
           .select("id", { head: true, count: "exact" })
           .eq("test_run_id", cfg.TEST_RUN_ID);
         if (pErr) throw new Error(pErr.message);
-        if ((placesCount ?? 0) !== 2) throw new Error(`expected 2 places baseline, got ${placesCount}`);
-      })
-    )
+        if ((placesCount ?? 0) !== 2)
+          throw new Error(`expected 2 places baseline, got ${placesCount}`);
+      }),
+    ),
   ]);
 
   return { suite: "16_seed_idempotent", cases } satisfies SuiteResult;
