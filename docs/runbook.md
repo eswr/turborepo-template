@@ -41,6 +41,24 @@ bun run mobile:build:android:detox
 bun run e2e:android
 ```
 
+## Additional quality gates
+
+```bash
+bun run lint
+bun run typecheck
+```
+
+CI (GitHub Actions): `.github/workflows/ci.yml` runs `lint` + `typecheck`.
+
+## Reports / diagnostics
+Backend harness writes:
+- `apps/harness/reports/report-$TEST_RUN_ID.json`
+- `apps/harness/reports/summary-$TEST_RUN_ID.json`
+
+The summary includes:
+- `suiteTimings` (ms)
+- `diagnostics` (Supabase URL, DB host/port/db/user, Node version, git SHA)
+
 ## Troubleshooting
 - **Android can’t reach Supabase**: ensure app uses `http://10.0.2.2:54321` (shown via `debug.supabaseUrl` label in app).
 - **RLS tests failing**: ensure tests use anon/auth client; admin client is only for seed/teardown.
