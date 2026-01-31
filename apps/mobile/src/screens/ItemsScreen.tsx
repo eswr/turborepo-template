@@ -87,6 +87,9 @@ export const ItemsScreen: React.FC = () => {
       <Text testID={e2eIds.itemsList}>items: {items.length}</Text>
       <Text testID={e2eIds.itemsLastTitle}>{lastTitle}</Text>
       <Text testID={e2eIds.itemsLastCreatedTitle}>{lastCreatedTitle}</Text>
+      <Text testID={e2eIds.itemsLastTitleMatchesLastCreated}>
+        {lastTitle !== "" && lastTitle === lastCreatedTitle ? "yes" : "no"}
+      </Text>
     </View>
   );
 };

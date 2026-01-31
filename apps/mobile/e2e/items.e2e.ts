@@ -2,7 +2,12 @@ import { device } from "detox";
 import { Effect } from "effect";
 import { e2eIds } from "../src/e2eIds";
 import { runE2E } from "./_run";
-import { expectNotTextId, expectVisibleId, tapId } from "./_effect";
+import {
+  expectNotTextId,
+  expectTextId,
+  expectVisibleId,
+  tapId,
+} from "./_effect";
 import { loginUserA, navTo } from "./_flows";
 
 describe("items", () => {
@@ -25,10 +30,8 @@ describe("items", () => {
 
         // We expose the last created title from the UI.
         yield* expectNotTextId(e2eIds.itemsLastCreatedTitle, "");
-        // Best-effort ordering: lastTitle should equal lastCreatedTitle.
-        // (This holds because ItemsScreen refresh orders by created_at desc.)
-        // We can't read text back via Detox easily without custom matcher, so we assert lastTitle is non-empty.
-        yield* expectNotTextId(e2eIds.itemsLastTitle, "");
+        // Deterministic check: lastTitle should equal lastCreatedTitle.
+        yield* expectTextId(e2eIds.itemsLastTitleMatchesLastCreated, "yes");
 
         yield* tapId(e2eIds.itemsCreateInvalid);
         yield* expectVisibleId(e2eIds.itemsError);

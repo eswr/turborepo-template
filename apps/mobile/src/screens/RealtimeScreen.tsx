@@ -59,6 +59,9 @@ export const RealtimeScreen: React.FC = () => {
       <Text testID={e2eIds.realtimeLastMessage}>last: {last}</Text>
       <Text testID={e2eIds.realtimeLastBody}>{last}</Text>
       <Text testID={e2eIds.realtimeLastSentBody}>{lastSent}</Text>
+      <Text testID={e2eIds.realtimeLastBodyMatchesLastSent}>
+        {lastSent !== "" && last === lastSent ? "yes" : "no"}
+      </Text>
     </View>
   );
 };

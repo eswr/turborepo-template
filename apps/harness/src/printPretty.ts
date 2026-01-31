@@ -8,6 +8,14 @@ import { HarnessReportSchema, HarnessSummarySchema } from "./reportSchema";
 type Summary = import("./reportSchema").HarnessSummary;
 type Report = import("./reportSchema").HarnessReport;
 
+type CaseRow = {
+  suite: string;
+  name: string;
+  status: string;
+  durationMs: number;
+  error?: string;
+};
+
 const fs = await import("node:fs/promises");
 const dir = "reports";
 
@@ -91,7 +99,7 @@ if (summary.suiteTimings?.length) {
 }
 
 // Slowest cases
-const cases = report.suites.flatMap((s) =>
+const cases: CaseRow[] = report.suites.flatMap((s) =>
   s.cases.map((c) => ({
     suite: s.suite,
     name: c.name,
@@ -107,8 +115,15 @@ console.log("\nSlowest cases:");
 for (const c of slowCases) {
   const label = `${c.suite} :: ${c.name}`;
   console.log(`- ${pad(label, 64)} ${pad(c.status, 5)} ${ms(c.durationMs)}`);
-  if (c.status !== "pass" && c.error) {
-    console.log(`  ${c.error.split("\n")[0]}`);
+
+  if (c.status !== "pass") {
+    if (c.error) console.log(`  ${c.error.split("\n")[0]}`);
+
+    // Also try to show meta (from summary failing list) for quick diagnosis.
+    const meta = summary.failing.find(
+      (f) => f.suite === c.suite && f.name === c.name,
+    )?.meta;
+    if (meta !== undefined) console.log(`  meta=${JSON.stringify(meta)}`);
   }
 }
 

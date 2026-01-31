@@ -3,8 +3,10 @@ import { Effect, Layer } from "effect";
 import { AppConfigLive } from "./services/AppConfig";
 import { SupabaseAnonLive, SupabaseAdminLive } from "./services/Supabase";
 import { PgDirectLive } from "./services/PgDirect";
-import type { HarnessReport, SuiteResult } from "./types";
+import type { HarnessReport, HarnessSummary, SuiteResult } from "./types";
 import { collectDiagnostics } from "./diagnostics";
+import { HarnessReportSchema, HarnessSummarySchema } from "./reportSchema";
+
 import { suite01 } from "./suites/01_smoke";
 import { suite02_seed } from "./suites/02_seed";
 import { suite03_rls } from "./suites/03_rls";
@@ -18,12 +20,13 @@ import { suite09_postgis } from "./suites/09_postgis";
 import { suite10_locks } from "./suites/10_locks";
 import { suite11_explain } from "./suites/11_explain";
 import { suite12_rpc_atomicity } from "./suites/12_rpc_atomicity";
-import { suite13_teardown } from "./suites/13_teardown";
-import { suite18_post_teardown_verify } from "./suites/18_post_teardown_verify";
 import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 import { suite15_fk } from "./suites/15_fk";
 import { suite16_seed_idempotent } from "./suites/16_seed_idempotent";
 import { suite17_reseed_twice } from "./suites/17_reseed_twice";
+import { suite13_teardown } from "./suites/13_teardown";
+import { suite18_post_teardown_verify } from "./suites/18_post_teardown_verify";
+
 import { preflightSupabase } from "./preflightSupabase";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
@@ -40,14 +43,11 @@ const program = Effect.gen(function* () {
   if (mode === "seed") {
     suites.push(yield* suite02_seed);
   } else if (mode === "test") {
-    // Direct invocation guardrail: fail fast if Supabase isn't reachable.
-    // (Turbo runs supabase:start separately; this is for `cd apps/harness && bun run src/run.ts test`.)
+    // Direct invocation guardrail
     const dbUrl = process.env.DATABASE_URL;
     if (!dbUrl) throw new Error("Missing DATABASE_URL");
     yield* preflightSupabase(dbUrl);
 
-    // Make `bun run src/run.ts test` standalone and deterministic.
-    // Always run seed (idempotent) because teardown may have deleted users/orgs.
     suites.push(yield* suite02_seed);
 
     suites.push(yield* suite03_rls);
@@ -66,9 +66,7 @@ const program = Effect.gen(function* () {
     suites.push(yield* suite16_seed_idempotent);
     suites.push(yield* suite17_reseed_twice);
 
-    // Best-effort cleanup: include results in report but don't fail the run because of teardown.
     suites.push(yield* suite13_teardown);
-    // Post-teardown assertions (DB-direct). If DB is reachable, this should be strict.
     suites.push(yield* suite18_post_teardown_verify);
   } else {
     throw new Error("Usage: bun run src/run.ts <seed|test>");
@@ -106,7 +104,7 @@ const program = Effect.gen(function* () {
     suiteTimings,
   };
 
-  const summary = {
+  const summary: HarnessSummary = {
     testRunId,
     startedAt,
     finishedAt,
@@ -125,17 +123,21 @@ const program = Effect.gen(function* () {
     ),
   };
 
+  // Validate shapes at write-time to fail fast (and keep printers simple)
+  const checkedReport = HarnessReportSchema.parse(report);
+  const checkedSummary = HarnessSummarySchema.parse(summary);
+
   yield* Effect.tryPromise({
     try: async () => {
       const fs = await import("node:fs/promises");
       await fs.mkdir("reports", { recursive: true });
       await Bun.write(
         `reports/report-${testRunId}.json`,
-        JSON.stringify(report, null, 2),
+        JSON.stringify(checkedReport, null, 2),
       );
       await Bun.write(
         `reports/summary-${testRunId}.json`,
-        JSON.stringify(summary, null, 2),
+        JSON.stringify(checkedSummary, null, 2),
       );
     },
     catch: (e) => (e instanceof Error ? e : new Error(String(e))),

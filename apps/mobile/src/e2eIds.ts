@@ -13,6 +13,7 @@ export const e2eIds = {
   itemsList: "items.list",
   itemsLastTitle: "items.lastTitle",
   itemsLastCreatedTitle: "items.lastCreatedTitle",
+  itemsLastTitleMatchesLastCreated: "items.lastTitleMatchesLastCreated",
   itemsError: "items.error",
 
   jsonbInsert: "jsonb.insert",
@@ -24,6 +25,7 @@ export const e2eIds = {
   realtimeLastMessage: "realtime.lastMessage",
   realtimeLastBody: "realtime.lastBody",
   realtimeLastSentBody: "realtime.lastSentBody",
+  realtimeLastBodyMatchesLastSent: "realtime.lastBodyMatchesLastSent",
 
   ftsQueryInput: "fts.queryInput",
   ftsSearchButton: "fts.searchButton",

@@ -4,6 +4,7 @@ import { e2eIds } from "../src/e2eIds";
 import { runE2E } from "./_run";
 import {
   expectNotTextId,
+  expectTextId,
   expectVisibleId,
   tapId,
   waitVisibleId,
@@ -29,9 +30,10 @@ describe("realtime", () => {
         yield* expectVisibleId(e2eIds.realtimeLastMessage);
         // give realtime some time to deliver
         yield* waitVisibleId(e2eIds.realtimeLastMessage, 30_000);
-        // last should have changed from empty and be msg-* (as sent)
+        // last should have changed from empty and match what we sent
         yield* expectNotTextId(e2eIds.realtimeLastBody, "");
         yield* expectNotTextId(e2eIds.realtimeLastSentBody, "");
+        yield* expectTextId(e2eIds.realtimeLastBodyMatchesLastSent, "yes");
       }),
     );
   });
