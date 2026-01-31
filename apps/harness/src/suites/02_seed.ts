@@ -84,7 +84,15 @@ export const suite02_seed = Effect.gen(function* () {
           });
           if (error) {
             const existingId = await findUserIdByEmail(email);
-            if (existingId) return existingId;
+            if (existingId) {
+              // Ensure credentials match expected env (important after teardown/reseed loops)
+              const upd = await admin.auth.admin.updateUserById(existingId, {
+                password,
+                email_confirm: true
+              });
+              if (upd.error) throw new Error(fmtSupabaseError(upd.error));
+              return existingId;
+            }
             throw new Error(fmtSupabaseError(error));
           }
           if (!data.user) throw new Error("no user");

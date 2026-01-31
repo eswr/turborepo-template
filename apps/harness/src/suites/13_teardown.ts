@@ -182,10 +182,9 @@ export const suite13_teardown = Effect.gen(function* () {
       })
     ),
     testCase(
-      "teardown: remove seed context file",
+      "teardown: keep seed context file (for debugging)",
       tryP(async () => {
-        const fs = await import("node:fs/promises");
-        await fs.rm(`reports/seed-${cfg.TEST_RUN_ID}.json`, { force: true });
+        // Intentionally do nothing. Keeping this file avoids races and helps debugging.
       })
     )
   ]);
