@@ -36,6 +36,13 @@ const program = Effect.gen(function* () {
   if (mode === "seed") {
     suites.push(yield* suite02_seed);
   } else if (mode === "test") {
+    // Direct invocation guardrail: fail fast if Supabase isn't reachable.
+    // (Turbo runs supabase:start separately; this is for `cd apps/harness && bun run src/run.ts test`.)
+    const dbUrl = process.env.DATABASE_URL;
+    if (!dbUrl) throw new Error("Missing DATABASE_URL");
+    const { preflightSupabase } = await import("./preflightSupabase");
+    yield* preflightSupabase(dbUrl);
+
     // Make `bun run src/run.ts test` standalone and deterministic.
     // Always run seed (idempotent) because teardown may have deleted users/orgs.
     suites.push(yield* suite02_seed);
