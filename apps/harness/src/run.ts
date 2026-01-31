@@ -61,7 +61,8 @@ const program = Effect.gen(function* () {
   // Bun disallows top-level await inside Effect.gen; write via Effect.
   yield* Effect.tryPromise({
     try: async () => {
-      await Bun.mkdir("reports", { recursive: true });
+      const fs = await import("node:fs/promises");
+      await fs.mkdir("reports", { recursive: true });
       await Bun.write(
         `reports/report-${testRunId}.json`,
         JSON.stringify(report, null, 2)
