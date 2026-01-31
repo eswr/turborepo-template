@@ -5,9 +5,9 @@ export interface Storage {
   set(key: string, value: string): Effect.Effect<void>;
   del(key: string): Effect.Effect<void>;
 }
-export const Storage = Context.Tag<Storage>("platform/Storage");
+export const Storage = Context.GenericTag<Storage>("platform/Storage");
 
 export interface Http {
   fetch(input: RequestInfo, init?: RequestInit): Effect.Effect<Response>;
 }
-export const Http = Context.Tag<Http>("platform/Http");
+export const Http = Context.GenericTag<Http>("platform/Http");
