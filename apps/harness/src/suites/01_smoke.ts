@@ -1,12 +1,13 @@
 import { Effect } from "effect";
 import { AppConfig } from "../services/AppConfig";
 import { PgDirect } from "../services/PgDirect";
+import { service } from "../services/service";
 import { testCase } from "./_util";
 import type { SuiteResult } from "../types";
 
 export const suite01 = Effect.gen(function* () {
-  const cfg = yield* Effect.service(AppConfig);
-  const pg = yield* Effect.service(PgDirect);
+  const cfg = yield* service(AppConfig);
+  const pg = yield* service(PgDirect);
 
   const cases = yield* Effect.all([
     testCase(

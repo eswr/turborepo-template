@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { AppConfig } from "../services/AppConfig";
 import { SupabaseAnon } from "../services/Supabase";
+import { service } from "../services/service";
 import type { SuiteResult } from "../types";
 import { testCase } from "./_util";
 
@@ -11,8 +12,8 @@ const env = (k: string) => {
 };
 
 export const suite03_rls = Effect.gen(function* () {
-  const cfg = yield* Effect.service(AppConfig);
-  const { client } = yield* Effect.service(SupabaseAnon);
+  const cfg = yield* service(AppConfig);
+  const { client } = yield* service(SupabaseAnon);
 
   const signIn = async (email: string, password: string) => {
     const { data, error } = await client.auth.signInWithPassword({ email, password });

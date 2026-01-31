@@ -54,7 +54,15 @@ const program = Effect.gen(function* () {
 
 const MainLive = Layer.mergeAll(AppConfigLive, SupabaseAnonLive, SupabaseAdminLive, PgDirectLive);
 
-Effect.runPromise(Effect.provide(program, MainLive)).catch((e) => {
+// Build a Context from the Layer (requires Scope), then provide it.
+const main = Effect.scoped(
+  Effect.gen(function* () {
+    const ctx = yield* Layer.build(MainLive);
+    yield* Effect.provide(program, ctx);
+  })
+);
+
+Effect.runPromise(main).catch((e) => {
   console.error(e);
   process.exit(1);
 });

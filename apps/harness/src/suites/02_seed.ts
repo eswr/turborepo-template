@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { AppConfig } from "../services/AppConfig";
 import { SupabaseAdmin } from "../services/Supabase";
+import { service } from "../services/service";
 import type { SuiteResult } from "../types";
 import { testCase } from "./_util";
 
@@ -18,8 +19,8 @@ const must = (k: string) => {
 };
 
 export const suite02_seed = Effect.gen(function* () {
-  const cfg = yield* Effect.service(AppConfig);
-  const { client: admin } = yield* Effect.service(SupabaseAdmin);
+  const cfg = yield* service(AppConfig);
+  const { client: admin } = yield* service(SupabaseAdmin);
 
   const cases = yield* Effect.all([
     testCase(
