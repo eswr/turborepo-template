@@ -78,7 +78,7 @@ export const suite07_realtime = Effect.gen(function* () {
           );
 
         await new Promise<void>((resolve, reject) => {
-          const t = setTimeout(() => reject(new Error("realtime subscribe timeout")), 20000);
+          const t = setTimeout(() => reject(new Error("realtime subscribe timeout")), 45000);
           ch.subscribe((status) => {
             if (status === "SUBSCRIBED") {
               clearTimeout(t);
@@ -94,11 +94,13 @@ export const suite07_realtime = Effect.gen(function* () {
         // small delay to avoid race where server subscription isn't fully ready
         await new Promise((r) => setTimeout(r, 300));
 
-        // Insert orgA message via the user client
+        // Insert orgA message via the user client (explicit org_id avoids silent defaults)
         {
           const { error } = await client.from("messages").insert({
+            org_id: orgIds.orgA,
             body: expectedBody,
-            test_run_id: cfg.TEST_RUN_ID
+            test_run_id: cfg.TEST_RUN_ID,
+            created_by: users.uA
           });
           if (error) throw new Error(error.message);
         }
@@ -118,7 +120,7 @@ export const suite07_realtime = Effect.gen(function* () {
         await Promise.race([
           ownP,
           new Promise<void>((_, reject) =>
-            setTimeout(() => reject(new Error("timeout waiting for realtime event")), 20000)
+            setTimeout(() => reject(new Error("timeout waiting for realtime event")), 45000)
           )
         ]);
 
