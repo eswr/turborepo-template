@@ -35,21 +35,45 @@ export const suite07_realtime = Effect.gen(function* () {
         let gotOwn = false;
         let gotOther = false;
 
+        let resolveOwn: (() => void) | null = null;
+        const ownP = new Promise<void>((resolve) => {
+          resolveOwn = resolve;
+        });
+
         const ch = client
           .channel(`rt-${cfg.TEST_RUN_ID}-${Date.now()}`)
           .on(
             "postgres_changes",
-            { event: "INSERT", schema: "public", table: "messages" },
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "messages",
+              // reduce noise + make timing more deterministic
+              filter: `org_id=eq.${orgIds.orgA}`
+            },
             (payload) => {
               const row: any = payload.new;
-              if (row?.org_id === orgIds.orgB && row?.test_run_id === cfg.TEST_RUN_ID) gotOther = true;
               if (
                 row?.org_id === orgIds.orgA &&
                 row?.test_run_id === cfg.TEST_RUN_ID &&
                 row?.body === expectedBody
               ) {
                 gotOwn = true;
+                resolveOwn?.();
               }
+            }
+          )
+          .on(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "messages",
+              filter: `org_id=eq.${orgIds.orgB}`
+            },
+            (payload) => {
+              const row: any = payload.new;
+              if (row?.test_run_id === cfg.TEST_RUN_ID) gotOther = true;
             }
           );
 
@@ -66,6 +90,9 @@ export const suite07_realtime = Effect.gen(function* () {
             }
           });
         });
+
+        // small delay to avoid race where server subscription isn't fully ready
+        await new Promise((r) => setTimeout(r, 300));
 
         // Insert orgA message via the user client
         {
@@ -87,11 +114,13 @@ export const suite07_realtime = Effect.gen(function* () {
           if (error) throw new Error(error.message);
         }
 
-        // wait up to 20s for expected event
-        for (let i = 0; i < 40; i++) {
-          if (gotOwn) break;
-          await new Promise((r) => setTimeout(r, 500));
-        }
+        // deterministically wait for the expected event
+        await Promise.race([
+          ownP,
+          new Promise<void>((_, reject) =>
+            setTimeout(() => reject(new Error("timeout waiting for realtime event")), 20000)
+          )
+        ]);
 
         await client.removeChannel(ch);
 
