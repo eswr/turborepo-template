@@ -24,6 +24,18 @@ export const suite09_postgis = Effect.gen(function* () {
           password: env("E2E_USER_A_PASSWORD")
         });
 
+        // Preflight: ensure seed baseline exists
+        {
+          const pre = await client
+            .from("places")
+            .select("id", { count: "exact" })
+            .eq("test_run_id", cfg.TEST_RUN_ID);
+          if (pre.error) throw new Error(pre.error.message);
+          if ((pre.count ?? 0) < 2) {
+            throw new Error(`seed missing: expected >=2 places for ${cfg.TEST_RUN_ID}, got ${pre.count}`);
+          }
+        }
+
         const { data, error } = await client.rpc("search_places_within_radius", {
           p_lat: 12.9716,
           p_lon: 77.5946,

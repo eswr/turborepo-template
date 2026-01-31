@@ -24,21 +24,38 @@ export const suite03_rls = Effect.gen(function* () {
 
   const cases = yield* Effect.all([
     testCase(
+      "userA can read own-org rows",
+      Effect.tryPromise({
+        try: async () => {
+          await signIn(env("E2E_USER_A_EMAIL"), env("E2E_USER_A_PASSWORD"));
+
+          // should be able to see orgA docs seeded under this TEST_RUN_ID
+          const { data, error } = await client
+            .from("docs")
+            .select("id")
+            .eq("test_run_id", cfg.TEST_RUN_ID);
+
+          if (error) throw new Error(error.message);
+          if ((data ?? []).length < 1) throw new Error("expected to see >=1 own-org rows");
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+      })
+    ),
+    testCase(
       "userA cannot read orgB data",
       Effect.tryPromise({
         try: async () => {
-        await signIn(env("E2E_USER_A_EMAIL"), env("E2E_USER_A_PASSWORD"));
+          await signIn(env("E2E_USER_A_EMAIL"), env("E2E_USER_A_PASSWORD"));
 
-        // Insert orgB marker using admin (seed step should do this later; we just verify absence)
-        const { data, error } = await client
-          .from("items")
-          .select("title")
-          .eq("test_run_id", cfg.TEST_RUN_ID)
-          .eq("title", "ORG_B_MARKER");
+          // orgB marker exists but must be invisible
+          const { data, error } = await client
+            .from("items")
+            .select("title")
+            .eq("test_run_id", cfg.TEST_RUN_ID)
+            .eq("title", "ORG_B_MARKER");
 
-        // If RLS correct, userA should not see orgB marker => empty.
-        if (error) throw new Error(error.message);
-        if ((data ?? []).length !== 0) throw new Error("saw cross-org row");
+          if (error) throw new Error(error.message);
+          if ((data ?? []).length !== 0) throw new Error("saw cross-org row");
         },
         catch: (e) => (e instanceof Error ? e : new Error(String(e)))
       })

@@ -25,6 +25,18 @@ export const suite08_fts = Effect.gen(function* () {
           password: env("E2E_USER_A_PASSWORD")
         });
 
+        // Preflight: ensure seed baseline exists
+        {
+          const pre = await client
+            .from("docs")
+            .select("id", { count: "exact" })
+            .eq("test_run_id", cfg.TEST_RUN_ID);
+          if (pre.error) throw new Error(pre.error.message);
+          if ((pre.count ?? 0) < 2) {
+            throw new Error(`seed missing: expected >=2 docs for ${cfg.TEST_RUN_ID}, got ${pre.count}`);
+          }
+        }
+
         const { data, error } = await client.rpc("search_docs", { p_query: "battery" });
         if (error) throw new Error(error.message);
 
