@@ -7,7 +7,7 @@
     "supabase:start": "TERM=dumb NO_COLOR=1 supabase start -x studio",
     "db:migrate": "TERM=dumb NO_COLOR=1 supabase migration up --local",
     "db:reset": "TERM=dumb NO_COLOR=1 supabase db reset --local",
-    "types:gen": "TERM=dumb NO_COLOR=1 supabase gen types typescript --local > ../../packages/supabase-types/src/database.types.ts",
+    "types:gen:harness": "TERM=dumb NO_COLOR=1 supabase gen types typescript --local > ../../packages/supabase-types/src/database.types.ts",
     "seed": "bun run src/run.ts seed",
     "test": "bun run src/run.ts test",
     "lint": "echo 'todo'",

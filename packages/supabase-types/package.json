@@ -3,7 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "scripts": {
+    "types:gen": "supabase gen types typescript --local --workdir ../.. > src/database.types.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
   "exports": {
     ".": "./src/database.types.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
   }
 }
