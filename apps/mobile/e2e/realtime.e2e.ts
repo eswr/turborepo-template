@@ -1,4 +1,4 @@
-import { by, device, element, expect, waitFor } from "detox";
+import { by, device, element, waitFor } from "detox";
 import { e2eIds } from "../src/e2eIds";
 
 const env = (k: string) => {

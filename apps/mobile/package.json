@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "lint": "echo 'todo'",
+    "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "mobile:build:ios:detox": "detox build -c ios.sim.debug",
     "mobile:build:android:detox": "detox build -c android.emu.debug",

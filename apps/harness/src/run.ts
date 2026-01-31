@@ -1,5 +1,4 @@
 import "./dotenv";
-import { $ } from "bun";
 import { Effect, Layer } from "effect";
 import { AppConfigLive } from "./services/AppConfig";
 import { SupabaseAnonLive, SupabaseAdminLive } from "./services/Supabase";
@@ -96,19 +95,12 @@ const program = Effect.gen(function* () {
       )
   };
 
-  // Bun disallows top-level await inside Effect.gen; write via Effect.
   yield* Effect.tryPromise({
     try: async () => {
       const fs = await import("node:fs/promises");
       await fs.mkdir("reports", { recursive: true });
-      await Bun.write(
-        `reports/report-${testRunId}.json`,
-        JSON.stringify(report, null, 2)
-      );
-      await Bun.write(
-        `reports/summary-${testRunId}.json`,
-        JSON.stringify(summary, null, 2)
-      );
+      await Bun.write(`reports/report-${testRunId}.json`, JSON.stringify(report, null, 2));
+      await Bun.write(`reports/summary-${testRunId}.json`, JSON.stringify(summary, null, 2));
     },
     catch: (e) => (e instanceof Error ? e : new Error(String(e)))
   });
@@ -127,7 +119,6 @@ const program = Effect.gen(function* () {
 const ClientsLive = Layer.mergeAll(SupabaseAnonLive, SupabaseAdminLive, PgDirectLive);
 const MainLive = Layer.provideMerge(ClientsLive, AppConfigLive);
 
-// Provide the layer and scope it so the environment requirement is fully satisfied.
 const main = Effect.scoped(Effect.provide(program, MainLive));
 
 Effect.runPromise(main).catch((e) => {

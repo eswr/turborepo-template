@@ -22,7 +22,11 @@
     "mobile:build:android:detox": "turbo run mobile:build:android:detox --ui=stream"
   },
   "devDependencies": {
+    "@eslint/js": "^9.19.0",
+    "eslint": "^9.19.0",
+    "globals": "^15.14.0",
     "prettier": "^3.2.5",
-    "turbo": "^2.3.0"
+    "turbo": "^2.3.0",
+    "typescript-eslint": "^8.22.0"
   }
 }

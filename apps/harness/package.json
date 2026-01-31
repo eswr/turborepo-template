@@ -13,7 +13,7 @@
     "report:summary": "bun run src/printSummary.ts",
     "report:latest": "bun run src/printLatestSummary.ts",
     "report:failures": "bun run src/printFailures.ts",
-    "lint": "echo 'todo'",
+    "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
