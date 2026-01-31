@@ -61,7 +61,7 @@ bun run lint
 bun run typecheck
 ```
 
-CI (GitHub Actions): `.github/workflows/ci.yml` runs `lint` + `typecheck`.
+CI (GitHub Actions): `.github/workflows/ci.yml` runs `fmt:check` + `lint` + `typecheck`.
 
 ## Reports / diagnostics
 
@@ -83,6 +83,8 @@ bun run report:pretty
 ```
 
 ## Troubleshooting
+
+- **No `rg` (ripgrep)**: use `scripts/grep.sh <pattern> [path]` as a portable fallback.
 
 - **Android can’t reach Supabase**: ensure app uses `http://10.0.2.2:54321` (shown via `debug.supabaseUrl` label in app).
 - **RLS tests failing**: ensure tests use anon/auth client; admin client is only for seed/teardown.
