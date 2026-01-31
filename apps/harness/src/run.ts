@@ -20,6 +20,7 @@ import { suite12_rpc_atomicity } from "./suites/12_rpc_atomicity";
 import { suite13_teardown } from "./suites/13_teardown";
 import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 import { suite15_fk } from "./suites/15_fk";
+import { suite16_seed_idempotent } from "./suites/16_seed_idempotent";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
@@ -48,6 +49,7 @@ const program = Effect.gen(function* () {
     suites.push(yield* suite12_rpc_atomicity);
     suites.push(yield* suite14_rpc_rollback);
     suites.push(yield* suite15_fk);
+    suites.push(yield* suite16_seed_idempotent);
 
     // Best-effort cleanup: include results in report but don't fail the run because of teardown.
     suites.push(yield* suite13_teardown);
@@ -66,6 +68,19 @@ const program = Effect.gen(function* () {
   const finishedAt = new Date().toISOString();
   const report: HarnessReport = { testRunId, startedAt, finishedAt, totals, suites };
 
+  const summary = {
+    testRunId,
+    startedAt,
+    finishedAt,
+    totals,
+    failing: suites
+      .flatMap((s) =>
+        s.cases
+          .filter((c) => c.status === "fail")
+          .map((c) => ({ suite: s.suite, name: c.name, error: c.error }))
+      )
+  };
+
   // Bun disallows top-level await inside Effect.gen; write via Effect.
   yield* Effect.tryPromise({
     try: async () => {
@@ -74,6 +89,10 @@ const program = Effect.gen(function* () {
       await Bun.write(
         `reports/report-${testRunId}.json`,
         JSON.stringify(report, null, 2)
+      );
+      await Bun.write(
+        `reports/summary-${testRunId}.json`,
+        JSON.stringify(summary, null, 2)
       );
     },
     catch: (e) => (e instanceof Error ? e : new Error(String(e)))

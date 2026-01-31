@@ -137,7 +137,18 @@ export const suite02_seed = Effect.gen(function* () {
         const orgIds = (globalThis as any).__ORG_IDS__;
         const users = (globalThis as any).__USER_IDS__;
 
-        // orgB-only marker item
+        // Make seed idempotent: wipe baseline rows for this test_run_id, then reinsert.
+        {
+          const delDocs = await admin.from("docs").delete().eq("test_run_id", cfg.TEST_RUN_ID);
+          if (delDocs.error) throw new Error(fmtSupabaseError(delDocs.error));
+
+          const delPlaces = await admin.from("places").delete().eq("test_run_id", cfg.TEST_RUN_ID);
+          if (delPlaces.error) throw new Error(fmtSupabaseError(delPlaces.error));
+
+          // marker item is upserted below; other items are generated during tests.
+        }
+
+        // orgB-only marker item (idempotent via unique index)
         {
           const { error } = await admin
             .from("items")
