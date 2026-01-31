@@ -8,7 +8,7 @@ export const SupabaseAnon = Context.Tag<SupabaseAnon>("harness/SupabaseAnon");
 export const SupabaseAnonLive = Layer.effect(
   SupabaseAnon,
   Effect.gen(function* () {
-    const cfg = yield* AppConfig;
+    const cfg = yield* Effect.service(AppConfig);
     const client = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
       auth: { persistSession: false }
     });
@@ -22,7 +22,7 @@ export const SupabaseAdmin = Context.Tag<SupabaseAdmin>("harness/SupabaseAdmin")
 export const SupabaseAdminLive = Layer.effect(
   SupabaseAdmin,
   Effect.gen(function* () {
-    const cfg = yield* AppConfig;
+    const cfg = yield* Effect.service(AppConfig);
     const client = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false }
     });

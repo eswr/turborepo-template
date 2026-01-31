@@ -18,8 +18,8 @@ const must = (k: string) => {
 };
 
 export const suite02_seed = Effect.gen(function* () {
-  const cfg = yield* AppConfig;
-  const { client: admin } = yield* SupabaseAdmin;
+  const cfg = yield* Effect.service(AppConfig);
+  const { client: admin } = yield* Effect.service(SupabaseAdmin);
 
   const cases = yield* Effect.all([
     testCase(

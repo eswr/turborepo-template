@@ -11,8 +11,8 @@ const env = (k: string) => {
 };
 
 export const suite03_rls = Effect.gen(function* () {
-  const cfg = yield* AppConfig;
-  const { client } = yield* SupabaseAnon;
+  const cfg = yield* Effect.service(AppConfig);
+  const { client } = yield* Effect.service(SupabaseAnon);
 
   const signIn = async (email: string, password: string) => {
     const { data, error } = await client.auth.signInWithPassword({ email, password });

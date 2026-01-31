@@ -11,7 +11,7 @@ export const PgDirect = Context.Tag<PgDirect>("harness/PgDirect");
 export const PgDirectLive = Layer.effect(
   PgDirect,
   Effect.gen(function* () {
-    const cfg = yield* AppConfig;
+    const cfg = yield* Effect.service(AppConfig);
     const pool = new pg.Pool({ connectionString: cfg.DATABASE_URL });
 
     const withClient = <A>(f: (c: pg.PoolClient) => Promise<A>) =>

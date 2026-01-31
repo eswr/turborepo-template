@@ -5,8 +5,8 @@ import { testCase } from "./_util";
 import type { SuiteResult } from "../types";
 
 export const suite01 = Effect.gen(function* () {
-  const cfg = yield* AppConfig;
-  const pg = yield* PgDirect;
+  const cfg = yield* Effect.service(AppConfig);
+  const pg = yield* Effect.service(PgDirect);
 
   const cases = yield* Effect.all([
     testCase(
