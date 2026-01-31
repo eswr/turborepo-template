@@ -201,6 +201,22 @@ export const suite02_seed = Effect.gen(function* () {
           if (error) throw new Error(fmtSupabaseError(error));
         }
       })
+    ),
+    testCase(
+      "write seed context file",
+      tryP(async () => {
+        const fs = await import("node:fs/promises");
+        await fs.mkdir("reports", { recursive: true });
+
+        const orgIds = (globalThis as any).__ORG_IDS__;
+        const userIds = (globalThis as any).__USER_IDS__;
+        if (!orgIds || !userIds) throw new Error("seed globals missing");
+
+        await Bun.write(
+          `reports/seed-${cfg.TEST_RUN_ID}.json`,
+          JSON.stringify({ orgIds, userIds }, null, 2)
+        );
+      })
     )
   ]);
 

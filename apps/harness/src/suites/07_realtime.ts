@@ -4,6 +4,7 @@ import { AppConfig } from "../services/AppConfig";
 import { service } from "../services/service";
 import type { SuiteResult } from "../types";
 import { testCase } from "./_util";
+import { readSeedContext } from "./_seedContext";
 
 const env = (k: string) => {
   const v = process.env[k];
@@ -21,9 +22,7 @@ export const suite07_realtime = Effect.gen(function* () {
       "receives realtime INSERT for own org and not for other org",
       Effect.tryPromise({
         try: async () => {
-        const orgIds = (globalThis as any).__ORG_IDS__;
-        const users = (globalThis as any).__USER_IDS__;
-        if (!orgIds || !users) throw new Error("seed globals missing");
+        const { orgIds, userIds: users } = await readSeedContext(cfg.TEST_RUN_ID);
 
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),

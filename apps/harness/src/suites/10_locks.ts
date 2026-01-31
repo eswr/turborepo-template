@@ -3,6 +3,7 @@ import { PgDirect } from "../services/PgDirect";
 import type { SuiteResult } from "../types";
 import { service } from "../services/service";
 import { testCase } from "./_util";
+import { readSeedContext } from "./_seedContext";
 
 export const suite10_locks = Effect.gen(function* () {
   const pg = yield* service(PgDirect);
@@ -12,9 +13,7 @@ export const suite10_locks = Effect.gen(function* () {
       "row lock blocks concurrent update until commit",
       Effect.tryPromise({
         try: async () => {
-        const orgIds = (globalThis as any).__ORG_IDS__;
-        const users = (globalThis as any).__USER_IDS__;
-        if (!orgIds || !users) throw new Error("seed globals missing");
+        const { orgIds, userIds: users } = await readSeedContext(String(process.env.TEST_RUN_ID));
 
         // create a row to lock
         const id = await pg.withClient(async (c) => {

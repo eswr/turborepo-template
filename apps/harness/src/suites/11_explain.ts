@@ -4,6 +4,7 @@ import { AppConfig } from "../services/AppConfig";
 import { service } from "../services/service";
 import type { SuiteResult } from "../types";
 import { testCase } from "./_util";
+import { readSeedContext } from "./_seedContext";
 
 export const suite11_explain = Effect.gen(function* () {
   const cfg = yield* service(AppConfig);
@@ -13,9 +14,7 @@ export const suite11_explain = Effect.gen(function* () {
     testCase(
       "EXPLAIN plan references JSONB GIN index (best-effort)",
       pg.withClient(async (c) => {
-        const orgIds = (globalThis as any).__ORG_IDS__;
-        const users = (globalThis as any).__USER_IDS__;
-        if (!orgIds || !users) throw new Error("seed globals missing");
+        const { orgIds, userIds: users } = await readSeedContext(cfg.TEST_RUN_ID);
 
         // insert enough rows to encourage index usage
         const rows: any[] = [];
