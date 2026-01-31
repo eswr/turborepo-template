@@ -1,0 +1,99 @@
+import "./dotenv";
+
+// Human-friendly report printer.
+// Prefers the most recent summary/report in reports/.
+
+type Summary = {
+  testRunId: string;
+  startedAt: string;
+  finishedAt: string;
+  totals: { pass: number; fail: number; skip: number };
+  suiteTimings?: Array<{ suite: string; durationMs: number }>;
+  diagnostics?: Record<string, unknown>;
+  failing: Array<{ suite: string; name: string; error?: string }>;
+};
+
+type Report = {
+  testRunId: string;
+  suites: Array<{ suite: string; cases: Array<{ name: string; status: string; durationMs: number; error?: string }> }>;
+};
+
+const fs = await import("node:fs/promises");
+const dir = "reports";
+
+const findNewest = async (prefix: string) => {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const files = entries
+    .filter((e) => e.isFile() && e.name.startsWith(prefix) && e.name.endsWith(".json"))
+    .map((e) => e.name);
+  if (files.length === 0) return null;
+  const withStat = await Promise.all(
+    files.map(async (name) => {
+      const st = await fs.stat(`${dir}/${name}`);
+      return { name, mtimeMs: st.mtimeMs };
+    })
+  );
+  withStat.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return `${dir}/${withStat[0].name}`;
+};
+
+const pad = (s: string, n: number) => (s.length >= n ? s : s + " ".repeat(n - s.length));
+const ms = (n: number) => `${Math.round(n)}ms`;
+
+const summaryPath = await findNewest("summary-");
+const reportPath = await findNewest("report-");
+
+if (!summaryPath || !reportPath) {
+  console.error("Missing reports/*.json. Run harness first.");
+  process.exit(1);
+}
+
+const summary = JSON.parse(await Bun.file(summaryPath).text()) as Summary;
+const report = JSON.parse(await Bun.file(reportPath).text()) as Report;
+
+const started = new Date(summary.startedAt);
+const finished = new Date(summary.finishedAt);
+const dur = finished.getTime() - started.getTime();
+
+console.log(`\nHarness run: ${summary.testRunId}`);
+console.log(`Totals: pass=${summary.totals.pass} fail=${summary.totals.fail} skip=${summary.totals.skip} | wall=${ms(dur)}`);
+
+if (summary.diagnostics) {
+  const d = summary.diagnostics as any;
+  const supa = d.supabaseUrl ? `supabase=${d.supabaseUrl}` : "";
+  const db = d.database ? `db=${d.database.host}:${d.database.port}/${d.database.database}` : "";
+  const sha = d.gitSha ? `git=${d.gitSha.slice(0, 8)}` : "";
+  const node = d.node?.version ? `node=${d.node.version}` : "";
+  console.log([supa, db, sha, node].filter(Boolean).join(" | "));
+}
+
+if (summary.failing.length > 0) {
+  console.log("\nFailing cases:");
+  for (const f of summary.failing) {
+    console.log(`- ${f.suite} :: ${f.name}`);
+    if (f.error) console.log(f.error.trim());
+    console.log();
+  }
+}
+
+// Slowest suites
+if (summary.suiteTimings?.length) {
+  const slowSuites = [...summary.suiteTimings].sort((a, b) => b.durationMs - a.durationMs).slice(0, 8);
+  console.log("\nSlowest suites:");
+  for (const s of slowSuites) {
+    console.log(`- ${pad(s.suite, 26)} ${ms(s.durationMs)}`);
+  }
+}
+
+// Slowest cases
+const cases = report.suites.flatMap((s) =>
+  s.cases.map((c) => ({ suite: s.suite, name: c.name, status: c.status, durationMs: c.durationMs }))
+);
+const slowCases = [...cases].sort((a, b) => b.durationMs - a.durationMs).slice(0, 12);
+console.log("\nSlowest cases:");
+for (const c of slowCases) {
+  const label = `${c.suite} :: ${c.name}`;
+  console.log(`- ${pad(label, 64)} ${pad(c.status, 5)} ${ms(c.durationMs)}`);
+}
+
+console.log("");

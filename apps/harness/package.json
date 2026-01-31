@@ -13,6 +13,7 @@
     "report:summary": "bun run src/printSummary.ts",
     "report:latest": "bun run src/printLatestSummary.ts",
     "report:failures": "bun run src/printFailures.ts",
+    "report:pretty": "bun run src/printPretty.ts",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
