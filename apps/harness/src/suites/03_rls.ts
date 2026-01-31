@@ -25,7 +25,8 @@ export const suite03_rls = Effect.gen(function* () {
   const cases = yield* Effect.all([
     testCase(
       "userA cannot read orgB data",
-      Effect.tryPromise(async () => {
+      Effect.tryPromise({
+        try: async () => {
         await signIn(env("E2E_USER_A_EMAIL"), env("E2E_USER_A_PASSWORD"));
 
         // Insert orgB marker using admin (seed step should do this later; we just verify absence)
@@ -38,6 +39,8 @@ export const suite03_rls = Effect.gen(function* () {
         // If RLS correct, userA should not see orgB marker => empty.
         if (error) throw new Error(error.message);
         if ((data ?? []).length !== 0) throw new Error("saw cross-org row");
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
       })
     )
   ]);

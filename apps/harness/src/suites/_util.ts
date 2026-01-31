@@ -11,7 +11,12 @@ export const testCase = (name: string, eff: Effect.Effect<unknown>) =>
         name,
         status: "fail",
         durationMs: 0,
-        error: e instanceof Error ? e.message : String(e)
+        error:
+          e instanceof Error
+            ? `${e.name}: ${e.message}\n${e.stack ?? ""}`
+            : typeof e === "object"
+              ? JSON.stringify(e)
+              : String(e)
       } satisfies TestCaseResult)
     )
   );

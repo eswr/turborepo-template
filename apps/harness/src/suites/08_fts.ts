@@ -18,7 +18,8 @@ export const suite08_fts = Effect.gen(function* () {
   const cases = yield* Effect.all([
     testCase(
       "FTS ranked search returns expected ordering",
-      Effect.tryPromise(async () => {
+      Effect.tryPromise({
+        try: async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
           password: env("E2E_USER_A_PASSWORD")
@@ -42,6 +43,8 @@ export const suite08_fts = Effect.gen(function* () {
             throw new Error("expected ranks to be sorted desc");
           }
         }
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
       })
     )
   ]);

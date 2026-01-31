@@ -18,7 +18,8 @@ export const suite05_jsonb = Effect.gen(function* () {
   const cases = yield* Effect.all([
     testCase(
       "insert + query by JSONB containment",
-      Effect.tryPromise(async () => {
+      Effect.tryPromise({
+        try: async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
           password: env("E2E_USER_A_PASSWORD")
@@ -46,6 +47,8 @@ export const suite05_jsonb = Effect.gen(function* () {
         if (q.error) throw new Error(q.error.message);
         const found = (q.data ?? []).some((r: any) => r.title === title);
         if (!found) throw new Error("inserted JSONB row not found via containment query");
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
       })
     )
   ]);

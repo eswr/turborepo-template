@@ -19,7 +19,8 @@ export const suite07_realtime = Effect.gen(function* () {
   const cases = yield* Effect.all([
     testCase(
       "receives realtime INSERT for own org and not for other org",
-      Effect.tryPromise(async () => {
+      Effect.tryPromise({
+        try: async () => {
         const orgIds = (globalThis as any).__ORG_IDS__;
         const users = (globalThis as any).__USER_IDS__;
         if (!orgIds || !users) throw new Error("seed globals missing");
@@ -79,6 +80,8 @@ export const suite07_realtime = Effect.gen(function* () {
 
         if (!gotOwn) throw new Error("did not receive own-org realtime event");
         if (gotOther) throw new Error("received other-org realtime event (RLS leak)");
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
       })
     )
   ]);

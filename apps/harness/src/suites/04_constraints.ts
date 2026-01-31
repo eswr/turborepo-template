@@ -11,6 +11,12 @@ const env = (k: string) => {
   return v;
 };
 
+const tryP = <T>(fn: () => Promise<T>) =>
+  Effect.tryPromise({
+    try: fn,
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
+
 export const suite04_constraints = Effect.gen(function* () {
   const cfg = yield* service(AppConfig);
   const { client } = yield* service(SupabaseAnon);
@@ -18,7 +24,7 @@ export const suite04_constraints = Effect.gen(function* () {
   const cases = yield* Effect.all([
     testCase(
       "check constraint qty>0 enforced",
-      Effect.tryPromise(async () => {
+      tryP(async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
           password: env("E2E_USER_A_PASSWORD")
@@ -38,7 +44,7 @@ export const suite04_constraints = Effect.gen(function* () {
     ),
     testCase(
       "unique (org_id,title,test_run_id) enforced",
-      Effect.tryPromise(async () => {
+      tryP(async () => {
         await client.auth.signInWithPassword({
           email: env("E2E_USER_A_EMAIL"),
           password: env("E2E_USER_A_PASSWORD")

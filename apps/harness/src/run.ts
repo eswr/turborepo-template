@@ -59,12 +59,15 @@ const program = Effect.gen(function* () {
   const report: HarnessReport = { testRunId, startedAt, finishedAt, totals, suites };
 
   // Bun disallows top-level await inside Effect.gen; write via Effect.
-  yield* Effect.tryPromise(async () => {
-    await $`mkdir -p reports`;
-    await Bun.write(
-      `reports/report-${testRunId}.json`,
-      JSON.stringify(report, null, 2)
-    );
+  yield* Effect.tryPromise({
+    try: async () => {
+      await Bun.mkdir("reports", { recursive: true });
+      await Bun.write(
+        `reports/report-${testRunId}.json`,
+        JSON.stringify(report, null, 2)
+      );
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
   });
 
   if (totals.fail > 0) {

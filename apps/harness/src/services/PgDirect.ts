@@ -17,8 +17,15 @@ export const PgDirectLive = Layer.effect(
 
     const withClient = <A>(f: (c: pg.PoolClient) => Promise<A>) =>
       Effect.acquireUseRelease(
-        Effect.tryPromise(() => pool.connect()),
-        (c) => Effect.tryPromise(() => f(c)),
+        Effect.tryPromise({
+          try: () => pool.connect(),
+          catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+        }),
+        (c) =>
+          Effect.tryPromise({
+            try: () => f(c),
+            catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+          }),
         (c) => Effect.sync(() => c.release())
       );
 

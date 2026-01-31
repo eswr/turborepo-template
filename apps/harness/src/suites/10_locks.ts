@@ -10,7 +10,8 @@ export const suite10_locks = Effect.gen(function* () {
   const cases = yield* Effect.all([
     testCase(
       "row lock blocks concurrent update until commit",
-      Effect.tryPromise(async () => {
+      Effect.tryPromise({
+        try: async () => {
         const orgIds = (globalThis as any).__ORG_IDS__;
         const users = (globalThis as any).__USER_IDS__;
         if (!orgIds || !users) throw new Error("seed globals missing");
@@ -47,6 +48,8 @@ export const suite10_locks = Effect.gen(function* () {
           const dt = Date.now() - t0;
           if (dt < 300) throw new Error(`expected update to block; dt=${dt}ms`);
         });
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
       })
     )
   ]);
