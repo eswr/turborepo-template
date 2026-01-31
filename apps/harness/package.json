@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "supabase:start": "supabase start -x studio",
-    "db:migrate": "supabase db reset --local",
+    "db:migrate": "supabase migration up --local",
+    "db:reset": "supabase db reset --local",
     "types:gen": "supabase gen types typescript --local > ../../packages/supabase-types/src/database.types.ts",
     "seed": "bun run src/run.ts seed",
     "test": "bun run src/run.ts test",

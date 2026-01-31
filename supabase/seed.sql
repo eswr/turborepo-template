@@ -1,0 +1,2 @@
+-- Optional seed file for `supabase db reset`.
+-- We seed via the harness service-role step instead.
