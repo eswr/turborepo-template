@@ -68,9 +68,7 @@ export const ItemsScreen: React.FC = () => {
           {err}
         </Text>
       ) : (
-        <Text testID={e2eIds.itemsError}>
-          
-        </Text>
+        <Text testID={e2eIds.itemsError}></Text>
       )}
 
       <Text testID={e2eIds.itemsList}>items: {items.length}</Text>

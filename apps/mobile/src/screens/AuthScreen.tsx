@@ -9,8 +9,7 @@ export const AuthScreen: React.FC = () => {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [orgId, setOrgId] = useState<string | null>(null);
-
-  const userEmail = supabase.auth.getUser().then((r) => r.data.user?.email);
+  const [currentEmail, setCurrentEmail] = useState<string>("");
 
   const signIn = async () => {
     setErr(null);
@@ -26,6 +25,7 @@ export const AuthScreen: React.FC = () => {
     // query current org from profiles
     const u = data.user;
     if (!u) return;
+    setCurrentEmail(u.email ?? "");
     const { data: prof, error: pErr } = await supabase
       .from("profiles")
       .select("org_id")
@@ -63,8 +63,8 @@ export const AuthScreen: React.FC = () => {
 
       {err ? <Text style={{ color: "red" }}>{err}</Text> : null}
 
-      <Text testID={e2eIds.authCurrentUserEmail}>user: (after sign-in)</Text>
-      <Text testID={e2eIds.authCurrentOrgId}>org: {orgId ?? "(none)"}</Text>
+      <Text testID={e2eIds.authCurrentUserEmail}>{currentEmail}</Text>
+      <Text testID={e2eIds.authCurrentOrgId}>{orgId ?? ""}</Text>
     </View>
   );
 };

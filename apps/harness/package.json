@@ -10,6 +10,7 @@
     "types:gen:harness": "TERM=dumb NO_COLOR=1 supabase gen types typescript --local > ../../packages/supabase-types/src/database.types.ts",
     "seed": "bun run src/run.ts seed",
     "test": "bun run src/run.ts test",
+    "report:summary": "bun run src/printSummary.ts",
     "lint": "echo 'todo'",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

@@ -23,5 +23,6 @@ describe("auth", () => {
       env("E2E_USER_A_EMAIL")
     );
     await expect(element(by.id(e2eIds.authCurrentOrgId))).toBeVisible();
+    await expect(element(by.id(e2eIds.authCurrentOrgId))).not.toHaveText("");
   });
 });
