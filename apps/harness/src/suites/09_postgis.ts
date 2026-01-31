@@ -12,6 +12,7 @@ const env = (k: string) => {
 };
 
 export const suite09_postgis = Effect.gen(function* () {
+  const cfg = yield* service(AppConfig);
   const { client } = yield* service(SupabaseAnon);
 
   const cases = yield* Effect.all([
