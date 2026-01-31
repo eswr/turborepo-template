@@ -57,6 +57,34 @@ export const suite19_schema_introspection = Effect.gen(function* () {
       }),
     ),
     testCase(
+      "Core constraints exist (check + FK)",
+      pg.withClient(async (c) => {
+        // check constraint qty > 0 on items
+        {
+          const r = await c.query(
+            "select 1 from pg_constraint con join pg_class rel on rel.oid=con.conrelid join pg_namespace n on n.oid=rel.relnamespace where n.nspname='public' and rel.relname='items' and con.contype='c' and pg_get_constraintdef(con.oid) ilike '%qty%>%'",
+          );
+          if ((r.rows ?? []).length < 1) {
+            throw new Error(
+              "expected check constraint enforcing qty > 0 on public.items",
+            );
+          }
+        }
+
+        // FK item_comments.item_id -> items.id
+        {
+          const r = await c.query(
+            "select 1 from pg_constraint con join pg_class rel on rel.oid=con.conrelid join pg_class frel on frel.oid=con.confrelid join pg_namespace n on n.oid=rel.relnamespace where n.nspname='public' and rel.relname='item_comments' and con.contype='f' and frel.relname='items'",
+          );
+          if ((r.rows ?? []).length < 1) {
+            throw new Error(
+              "expected FK from public.item_comments to public.items",
+            );
+          }
+        }
+      }),
+    ),
+    testCase(
       "Realtime publication includes messages",
       pg.withClient(async (c) => {
         const r = await c.query(

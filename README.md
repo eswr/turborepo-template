@@ -19,6 +19,12 @@ bun install
 # One-shot backend setup + run
 bun run backend:all
 
+# Static gates
+bun run quality
+
+# Human-friendly report view
+bun run report:pretty
+
 # (Expanded)
 # Bring up local Supabase
 bun run supabase:start

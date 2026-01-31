@@ -1,0 +1,51 @@
+name: heavy
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_backend:
+        description: "Run backend harness (requires Docker + supabase-cli on runner)"
+        type: boolean
+        default: false
+
+jobs:
+  backend_harness:
+    if: ${{ inputs.run_backend }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.8
+
+      - name: Cache Bun
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Cache Turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
+
+      - name: Install
+        run: bun install
+
+      - name: Install Supabase CLI
+        run: |
+          npm i -g supabase
+          supabase --version
+
+      - name: Backend harness
+        env:
+          TEST_RUN_ID: ci-${{ github.run_id }}
+        run: bun run backend:all
