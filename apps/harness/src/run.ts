@@ -18,6 +18,7 @@ import { suite10_locks } from "./suites/10_locks";
 import { suite11_explain } from "./suites/11_explain";
 import { suite12_rpc_atomicity } from "./suites/12_rpc_atomicity";
 import { suite13_teardown } from "./suites/13_teardown";
+import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
@@ -44,6 +45,7 @@ const program = Effect.gen(function* () {
     suites.push(yield* suite10_locks);
     suites.push(yield* suite11_explain);
     suites.push(yield* suite12_rpc_atomicity);
+    suites.push(yield* suite14_rpc_rollback);
 
     // Best-effort cleanup: include results in report but don't fail the run because of teardown.
     suites.push(yield* suite13_teardown);
