@@ -1,0 +1,28 @@
+{
+  "name": "supabase-feature-tests",
+  "private": true,
+  "packageManager": "bun@1.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "fmt": "bunx prettier -w .",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "supabase:start": "turbo run supabase:start",
+    "db:migrate": "turbo run db:migrate",
+    "types:gen": "turbo run types:gen",
+    "seed": "turbo run seed",
+    "test": "turbo run test",
+    "e2e:ios": "turbo run e2e:ios",
+    "e2e:android": "turbo run e2e:android",
+    "all": "bun run supabase:start && bun run db:migrate && bun run types:gen && bun run seed && bun run test && bun run mobile:build:ios:detox && bun run e2e:ios && bun run mobile:build:android:detox && bun run e2e:android",
+    "mobile:build:ios:detox": "turbo run mobile:build:ios:detox",
+    "mobile:build:android:detox": "turbo run mobile:build:android:detox"
+  },
+  "devDependencies": {
+    "prettier": "^3.2.5",
+    "turbo": "^2.3.0"
+  }
+}

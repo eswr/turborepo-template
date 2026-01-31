@@ -1,0 +1,28 @@
+# deps
+node_modules
+.bun
+
+# builds
+apps/mobile/ios/build
+apps/mobile/android/app/build
+apps/mobile/android/build
+apps/mobile/dist
+
+# detox
+apps/mobile/artifacts
+apps/mobile/.detox
+
+# env
+.env
+.env.*
+
+# supabase local state
+supabase/.branches
+supabase/.temp
+supabase/.config
+
+# reports
+apps/harness/reports/*.json
+
+# misc
+.DS_Store

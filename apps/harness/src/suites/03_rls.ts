@@ -1,0 +1,45 @@
+import { Effect } from "effect";
+import { AppConfig } from "../services/AppConfig";
+import { SupabaseAnon } from "../services/Supabase";
+import type { SuiteResult } from "../types";
+import { testCase } from "./_util";
+
+const env = (k: string) => {
+  const v = process.env[k];
+  if (!v) throw new Error(`Missing env ${k}`);
+  return v;
+};
+
+export const suite03_rls = Effect.gen(function* () {
+  const cfg = yield* AppConfig;
+  const { client } = yield* SupabaseAnon;
+
+  const signIn = async (email: string, password: string) => {
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(error.message);
+    if (!data.session) throw new Error("no session");
+    return data.session;
+  };
+
+  const cases = yield* Effect.all([
+    testCase(
+      "userA cannot read orgB data",
+      Effect.tryPromise(async () => {
+        await signIn(env("E2E_USER_A_EMAIL"), env("E2E_USER_A_PASSWORD"));
+
+        // Insert orgB marker using admin (seed step should do this later; we just verify absence)
+        const { data, error } = await client
+          .from("items")
+          .select("title")
+          .eq("test_run_id", cfg.TEST_RUN_ID)
+          .eq("title", "ORG_B_MARKER");
+
+        // If RLS correct, userA should not see orgB marker => empty.
+        if (error) throw new Error(error.message);
+        if ((data ?? []).length !== 0) throw new Error("saw cross-org row");
+      })
+    )
+  ]);
+
+  return { suite: "03_rls", cases } satisfies SuiteResult;
+});

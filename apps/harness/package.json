@@ -1,0 +1,25 @@
+{
+  "name": "@acme/harness",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "supabase:start": "supabase start -x studio",
+    "db:migrate": "supabase db reset --local",
+    "types:gen": "supabase gen types typescript --local > ../../packages/supabase-types/src/database.types.ts",
+    "seed": "bun run src/run.ts seed",
+    "test": "bun run src/run.ts test",
+    "lint": "echo 'todo'",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@acme/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.45.4",
+    "effect": "^3.5.0",
+    "pg": "^8.11.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}

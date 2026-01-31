@@ -1,0 +1,60 @@
+import React, { useEffect, useState } from "react";
+import { View, Text, Button } from "react-native";
+import { useRuntime } from "../effect/runtime";
+import { e2eIds } from "../e2eIds";
+
+export const RealtimeScreen: React.FC = () => {
+  const { supabase } = useRuntime();
+  const [last, setLast] = useState<string>("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      supabase.removeAllChannels();
+    };
+  }, [supabase]);
+
+  const subscribe = async () => {
+    if (subscribed) return;
+
+    const channel = supabase
+      .channel("messages")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload) => {
+          const body = (payload.new as any)?.body;
+          if (typeof body === "string") setLast(body);
+        }
+      )
+      .subscribe();
+
+    setSubscribed(true);
+    // keep reference via supabase internal channel registry
+    void channel;
+  };
+
+  const send = async () => {
+    const body = `msg-${Date.now()}`;
+    await supabase.from("messages").insert({
+      body,
+      test_run_id: process.env.TEST_RUN_ID || "local"
+    });
+  };
+
+  return (
+    <View style={{ padding: 16, gap: 12 }}>
+      <Button
+        testID={e2eIds.realtimeSubscribe}
+        title="Subscribe"
+        onPress={subscribe}
+      />
+      <Button
+        testID={e2eIds.realtimeSend}
+        title="Send message"
+        onPress={send}
+      />
+      <Text testID={e2eIds.realtimeLastMessage}>last: {last}</Text>
+    </View>
+  );
+};

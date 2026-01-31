@@ -1,0 +1,79 @@
+import React, { useState } from "react";
+import { View, Text, Button } from "react-native";
+import { useRuntime } from "../effect/runtime";
+import { e2eIds } from "../e2eIds";
+
+export const ItemsScreen: React.FC = () => {
+  const { supabase } = useRuntime();
+  const [err, setErr] = useState<string | null>(null);
+  const [items, setItems] = useState<any[]>([]);
+
+  const refresh = async () => {
+    const { data, error } = await supabase.from("items").select("*");
+    if (error) {
+      setErr(error.message);
+      return;
+    }
+    setItems(data ?? []);
+  };
+
+  const createValid = async () => {
+    setErr(null);
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) throw new Error("not signed in");
+
+    // org_id is filled via default from profile in DB trigger; if not, seed requires passing org_id.
+    const { error } = await supabase.from("items").insert({
+      title: `valid-${Date.now()}`,
+      qty: 1,
+      status: "open",
+      tags: ["a"],
+      meta: { priority: "high" },
+      test_run_id: process.env.TEST_RUN_ID || "local"
+    });
+    if (error) setErr(error.message);
+    await refresh();
+  };
+
+  const createInvalid = async () => {
+    setErr(null);
+    const { error } = await supabase.from("items").insert({
+      title: `invalid-${Date.now()}`,
+      qty: 0,
+      status: "open",
+      tags: [],
+      meta: {},
+      test_run_id: process.env.TEST_RUN_ID || "local"
+    });
+    if (error) setErr(error.message);
+    await refresh();
+  };
+
+  return (
+    <View style={{ padding: 16, gap: 12 }}>
+      <Button
+        testID={e2eIds.itemsCreateValid}
+        title="Create valid"
+        onPress={createValid}
+      />
+      <Button
+        testID={e2eIds.itemsCreateInvalid}
+        title="Create invalid (qty=0)"
+        onPress={createInvalid}
+      />
+      <Button title="Refresh" onPress={refresh} />
+
+      {err ? (
+        <Text testID={e2eIds.itemsError} style={{ color: "red" }}>
+          {err}
+        </Text>
+      ) : (
+        <Text testID={e2eIds.itemsError}>
+          
+        </Text>
+      )}
+
+      <Text testID={e2eIds.itemsList}>items: {items.length}</Text>
+    </View>
+  );
+};

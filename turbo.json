@@ -1,0 +1,75 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": [
+    "TEST_RUN_ID",
+    "SUPABASE_URL",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "DATABASE_URL",
+    "MOBILE_SUPABASE_URL_IOS",
+    "MOBILE_SUPABASE_URL_ANDROID",
+    "E2E_USER_A_EMAIL",
+    "E2E_USER_A_PASSWORD",
+    "E2E_ADMIN_A_EMAIL",
+    "E2E_ADMIN_A_PASSWORD",
+    "E2E_USER_B_EMAIL",
+    "E2E_USER_B_PASSWORD"
+  ],
+  "tasks": {
+    "lint": {
+      "description": "Run lint across the monorepo.",
+      "cache": true
+    },
+    "typecheck": {
+      "description": "Run TypeScript typechecking across the monorepo.",
+      "cache": true
+    },
+
+    "supabase:start": {
+      "description": "Ensure local Supabase stack is running (idempotent).",
+      "cache": false
+    },
+    "db:migrate": {
+      "description": "Apply SQL migrations to local Supabase Postgres.",
+      "cache": false,
+      "dependsOn": ["supabase:start"]
+    },
+    "types:gen": {
+      "description": "Generate TypeScript DB types from local Supabase schema.",
+      "cache": true,
+      "dependsOn": ["db:migrate"],
+      "outputs": ["packages/supabase-types/src/database.types.ts"]
+    },
+    "seed": {
+      "description": "Seed deterministic test orgs/users/data using service-role (writes e2e creds file/env).",
+      "cache": false,
+      "dependsOn": ["db:migrate"]
+    },
+    "test": {
+      "description": "Run backend feature harness (Effect-TS) and write JSON report.",
+      "cache": false,
+      "dependsOn": ["seed", "types:gen"]
+    },
+
+    "mobile:build:ios:detox": {
+      "description": "Build iOS app binary for Detox (bare RN).",
+      "cache": true,
+      "dependsOn": ["^typecheck"]
+    },
+    "mobile:build:android:detox": {
+      "description": "Build Android app binary for Detox (bare RN).",
+      "cache": true,
+      "dependsOn": ["^typecheck"]
+    },
+    "e2e:ios": {
+      "description": "Run Detox E2E tests on iOS simulator against seeded Supabase.",
+      "cache": false,
+      "dependsOn": ["seed", "mobile:build:ios:detox"]
+    },
+    "e2e:android": {
+      "description": "Run Detox E2E tests on Android emulator against seeded Supabase.",
+      "cache": false,
+      "dependsOn": ["seed", "mobile:build:android:detox"]
+    }
+  }
+}
