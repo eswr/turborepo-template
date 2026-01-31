@@ -54,7 +54,7 @@ Realtime is inherently timing-sensitive.
 
 - The backend realtime suite retries once on subscribe/event timeout.
 - If you want to quarantine realtime in a noisy environment, use:
-  - `REALTIME_MODE=quarantine` (skips on timeout) vs default `required`.
+  - `REALTIME_MODE=quarantine` (marks as `skip` on timeout/subscribe errors) vs default `required`.
 
 ## Mobile E2E conventions
 

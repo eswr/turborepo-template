@@ -10,7 +10,11 @@ export const ItemsScreen: React.FC = () => {
   const [lastTitle, setLastTitle] = useState<string>("");
 
   const refresh = async () => {
-    const { data, error } = await supabase.from("items").select("*");
+    // Keep deterministic ordering so e2e can assert lastTitle.
+    const { data, error } = await supabase
+      .from("items")
+      .select("*")
+      .order("created_at", { ascending: false });
     if (error) {
       setErr(error.message);
       return;

@@ -111,6 +111,7 @@ const cases = report.suites.flatMap((s) =>
     name: c.name,
     status: c.status,
     durationMs: c.durationMs,
+    error: c.error,
   })),
 );
 const slowCases = [...cases]
@@ -120,6 +121,9 @@ console.log("\nSlowest cases:");
 for (const c of slowCases) {
   const label = `${c.suite} :: ${c.name}`;
   console.log(`- ${pad(label, 64)} ${pad(c.status, 5)} ${ms(c.durationMs)}`);
+  if (c.status !== "pass" && c.error) {
+    console.log(`  ${c.error.split("\n")[0]}`);
+  }
 }
 
 console.log("");
