@@ -33,6 +33,8 @@ export const ItemsScreen: React.FC = () => {
 
     // org_id is filled via default from profile in DB trigger; if not, seed requires passing org_id.
     const title = `valid-${Date.now()}`;
+    // Note: org_id/created_by are filled by DB triggers in this repo's schema.
+    // supabase gen types can't infer that, so we cast to the Insert type.
     const { error } = await supabase.from("items").insert({
       title,
       qty: 1,
@@ -40,7 +42,7 @@ export const ItemsScreen: React.FC = () => {
       tags: ["a"],
       meta: { priority: "high" },
       test_run_id: process.env.TEST_RUN_ID || "local",
-    });
+    } as any);
     if (error) setErr(error.message);
     else setLastCreatedTitle(title);
     await refresh();
@@ -49,6 +51,8 @@ export const ItemsScreen: React.FC = () => {
   const createInvalid = async () => {
     setErr(null);
     const title = `invalid-${Date.now()}`;
+    // Note: org_id/created_by are filled by DB triggers in this repo's schema.
+    // supabase gen types can't infer that, so we cast to the Insert type.
     const { error } = await supabase.from("items").insert({
       title,
       qty: 0,
@@ -56,7 +60,7 @@ export const ItemsScreen: React.FC = () => {
       tags: [],
       meta: {},
       test_run_id: process.env.TEST_RUN_ID || "local",
-    });
+    } as any);
     if (error) setErr(error.message);
     else setLastCreatedTitle(title);
     await refresh();

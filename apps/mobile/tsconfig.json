@@ -8,5 +8,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "e2e"]
+  "include": ["src", "e2e"],
+  "extends": "expo/tsconfig.base"
 }

@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useMemo } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@acme/supabase-types";
 import { supabaseConfig } from "../config/supabase";
 
 type Ctx = {
-  supabase: SupabaseClient;
+  supabase: SupabaseClient<Database>;
   supabaseUrl: string;
 };
 
@@ -16,9 +18,11 @@ export const EffectRuntimeProvider: React.FC<React.PropsWithChildren> = ({
 
   const supabase = useMemo(
     () =>
-      createClient(cfg.url, cfg.anonKey, {
+      createClient<Database>(cfg.url, cfg.anonKey, {
         auth: {
           persistSession: true,
+          storage: AsyncStorage,
+          detectSessionInUrl: false,
         },
       }),
     [cfg.url, cfg.anonKey],

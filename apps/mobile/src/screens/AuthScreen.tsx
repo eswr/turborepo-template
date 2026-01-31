@@ -1,10 +1,14 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Button } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useRuntime } from "../effect/runtime";
 import { e2eIds } from "../e2eIds";
+import type { RootStackParamList } from "../nav/AppNav";
 
 export const AuthScreen: React.FC = () => {
   const { supabase, supabaseUrl } = useRuntime();
+  const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -37,6 +41,9 @@ export const AuthScreen: React.FC = () => {
       return;
     }
     setOrgId(prof.org_id);
+
+    // Minimal auth gating: once signed in, jump to the main tabs.
+    nav.replace("Main");
   };
 
   return (

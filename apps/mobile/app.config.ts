@@ -1,0 +1,38 @@
+import type { ExpoConfig } from "expo/config";
+
+// Single source of truth for runtime env.
+//
+// - In real Expo/RN runtime: accessed via expo-constants (expoConfig.extra)
+// - In Jest/Detox: can still use process.env directly as fallback
+
+export default (): ExpoConfig => {
+  const get = (k: string, def?: string) => process.env[k] ?? def;
+
+  return {
+    name: "jukebox",
+    slug: "jukebox",
+    version: "1.0.0",
+    orientation: "portrait",
+    userInterfaceStyle: "light",
+    newArchEnabled: true,
+    ios: {
+      supportsTablet: true,
+      bundleIdentifier: get("IOS_BUNDLE_ID", "com.eswr.jukebox"),
+    },
+    android: {
+      package: get("ANDROID_PACKAGE", "com.eswr.jukebox"),
+      edgeToEdgeEnabled: true,
+      predictiveBackGestureEnabled: false,
+    },
+    extra: {
+      SUPABASE_ANON_KEY:
+        get("EXPO_PUBLIC_SUPABASE_ANON_KEY") ?? get("SUPABASE_ANON_KEY"),
+      MOBILE_SUPABASE_URL_IOS:
+        get("EXPO_PUBLIC_MOBILE_SUPABASE_URL_IOS") ??
+        get("MOBILE_SUPABASE_URL_IOS"),
+      MOBILE_SUPABASE_URL_ANDROID:
+        get("EXPO_PUBLIC_MOBILE_SUPABASE_URL_ANDROID") ??
+        get("MOBILE_SUPABASE_URL_ANDROID"),
+    },
+  };
+};

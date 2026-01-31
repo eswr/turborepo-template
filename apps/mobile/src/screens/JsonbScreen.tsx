@@ -11,6 +11,8 @@ export const JsonbScreen: React.FC = () => {
   const insert = async () => {
     setStatus("");
     const title = `jsonb-${Date.now()}`;
+    // Note: org_id/created_by are filled by DB triggers in this repo's schema.
+    // supabase gen types can't infer that, so we cast to the Insert type.
     const { error } = await supabase.from("items").insert({
       title,
       qty: 1,
@@ -18,7 +20,7 @@ export const JsonbScreen: React.FC = () => {
       tags: [],
       meta: { priority: "high", attrs: { source: "x" } },
       test_run_id: process.env.TEST_RUN_ID || "local",
-    });
+    } as any);
     if (error) setStatus(error.message);
     else setStatus("ok");
   };

@@ -37,10 +37,12 @@ export const RealtimeScreen: React.FC = () => {
 
   const send = async () => {
     const body = `msg-${Date.now()}`;
+    // Note: org_id/created_by are filled by DB triggers in this repo's schema.
+    // supabase gen types can't infer that, so we cast to the Insert type.
     await supabase.from("messages").insert({
       body,
       test_run_id: process.env.TEST_RUN_ID || "local",
-    });
+    } as any);
     setLastSent(body);
   };
 
