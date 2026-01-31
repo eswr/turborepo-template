@@ -17,7 +17,7 @@ export const suite09_postgis = Effect.gen(function* () {
 
   const cases = yield* Effect.all([
     testCase(
-      "geo radius search returns PlaceA",
+      "geo radius search returns PlaceA (and excludes far place)",
       Effect.tryPromise({
         try: async () => {
         await client.auth.signInWithPassword({
@@ -44,9 +44,13 @@ export const suite09_postgis = Effect.gen(function* () {
         });
         if (error) throw new Error(error.message);
 
-        const rows = (data ?? []) as Array<{ name: string }>;
-        if (!rows.some((r) => r.name === "PlaceA")) {
+        const rows = (data ?? []) as Array<{ name: string }>; 
+        const names = rows.map((r) => r.name);
+        if (!names.includes("PlaceA")) {
           throw new Error(`expected PlaceA in results, got ${JSON.stringify(rows)}`);
+        }
+        if (names.includes("PlaceFar")) {
+          throw new Error(`expected PlaceFar to be excluded within 2km, got ${JSON.stringify(rows)}`);
         }
         },
         catch: (e) => (e instanceof Error ? e : new Error(String(e)))

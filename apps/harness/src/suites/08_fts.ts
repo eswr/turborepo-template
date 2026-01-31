@@ -17,7 +17,7 @@ export const suite08_fts = Effect.gen(function* () {
 
   const cases = yield* Effect.all([
     testCase(
-      "FTS ranked search returns expected ordering",
+      "FTS ranked search returns expected ordering (title hit outranks body-only)",
       Effect.tryPromise({
         try: async () => {
         await client.auth.signInWithPassword({
@@ -55,6 +55,27 @@ export const suite08_fts = Effect.gen(function* () {
             throw new Error("expected ranks to be sorted desc");
           }
         }
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+      })
+    ),
+    testCase(
+      "FTS query for nonsense returns empty",
+      Effect.tryPromise({
+        try: async () => {
+          await client.auth.signInWithPassword({
+            email: env("E2E_USER_A_EMAIL"),
+            password: env("E2E_USER_A_PASSWORD")
+          });
+
+          const { data, error } = await client.rpc("search_docs", { p_query: "zzzz_nonexistent_token" });
+          if (error) throw new Error(error.message);
+          const rows = (data ?? []) as Array<any>;
+          if (rows.length !== 0) throw new Error(`expected 0 results, got ${rows.length}`);
+        },
+        catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+      })
+    )
         },
         catch: (e) => (e instanceof Error ? e : new Error(String(e)))
       })

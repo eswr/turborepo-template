@@ -1,0 +1,45 @@
+import { Effect } from "effect";
+import { by, element, expect, waitFor } from "detox";
+
+// Minimal Effect wrappers around common Detox operations.
+// Goal: allow composition + retries/timeouts without ad-hoc awaits sprinkled everywhere.
+
+export const tapId = (id: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      await element(by.id(id)).tap();
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
+
+export const typeTextId = (id: string, text: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      await element(by.id(id)).typeText(text);
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
+
+export const clearTextId = (id: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      await element(by.id(id)).clearText();
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
+
+export const waitVisibleId = (id: string, timeoutMs = 10_000) =>
+  Effect.tryPromise({
+    try: async () => {
+      await waitFor(element(by.id(id))).toBeVisible().withTimeout(timeoutMs);
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
+
+export const expectVisibleId = (id: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      await expect(element(by.id(id))).toBeVisible();
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });

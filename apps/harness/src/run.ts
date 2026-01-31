@@ -18,6 +18,7 @@ import { suite10_locks } from "./suites/10_locks";
 import { suite11_explain } from "./suites/11_explain";
 import { suite12_rpc_atomicity } from "./suites/12_rpc_atomicity";
 import { suite13_teardown } from "./suites/13_teardown";
+import { suite18_post_teardown_verify } from "./suites/18_post_teardown_verify";
 import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 import { suite15_fk } from "./suites/15_fk";
 import { suite16_seed_idempotent } from "./suites/16_seed_idempotent";
@@ -65,6 +66,8 @@ const program = Effect.gen(function* () {
 
     // Best-effort cleanup: include results in report but don't fail the run because of teardown.
     suites.push(yield* suite13_teardown);
+    // Post-teardown assertions (DB-direct). If DB is reachable, this should be strict.
+    suites.push(yield* suite18_post_teardown_verify);
   } else {
     throw new Error("Usage: bun run src/run.ts <seed|test>");
   }
