@@ -38,10 +38,14 @@ const program = Effect.gen(function* () {
   const finishedAt = new Date().toISOString();
   const report: HarnessReport = { testRunId, startedAt, finishedAt, totals, suites };
 
-  await Bun.write(
-    `reports/report-${testRunId}.json`,
-    JSON.stringify(report, null, 2)
-  );
+  // Bun disallows top-level await inside Effect.gen; write via Effect.
+  yield* Effect.tryPromise(async () => {
+    await Bun.mkdir("reports", { recursive: true });
+    await Bun.write(
+      `reports/report-${testRunId}.json`,
+      JSON.stringify(report, null, 2)
+    );
+  });
 
   if (totals.fail > 0) {
     throw new Error(`Harness failed: ${totals.fail} failing cases`);
