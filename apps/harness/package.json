@@ -11,6 +11,7 @@
     "seed": "bun run src/run.ts seed",
     "test": "bun run src/run.ts test",
     "report:summary": "bun run src/printSummary.ts",
+    "report:latest": "bun run src/printLatestSummary.ts",
     "lint": "echo 'todo'",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
