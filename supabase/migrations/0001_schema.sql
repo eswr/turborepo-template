@@ -2,6 +2,11 @@ begin;
 
 create extension if not exists pgcrypto;
 create extension if not exists citext;
+create extension if not exists postgis;
+-- optional but common:
+-- create extension if not exists postgis_topology;
+-- create extension if not exists fuzzystrmatch;
+-- create extension if not exists postgis_tiger_geocoder;
 
 -- core enums
 do $$

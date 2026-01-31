@@ -4,10 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "supabase:start": "supabase start -x studio",
-    "db:migrate": "supabase migration up --local",
-    "db:reset": "supabase db reset --local",
-    "types:gen": "supabase gen types typescript --local > ../../packages/supabase-types/src/database.types.ts",
+    "supabase:start": "TERM=dumb NO_COLOR=1 supabase start -x studio",
+    "db:migrate": "TERM=dumb NO_COLOR=1 supabase migration up --local",
+    "db:reset": "TERM=dumb NO_COLOR=1 supabase db reset --local",
+    "types:gen": "TERM=dumb NO_COLOR=1 supabase gen types typescript --local > ../../packages/supabase-types/src/database.types.ts",
     "seed": "bun run src/run.ts seed",
     "test": "bun run src/run.ts test",
     "lint": "echo 'todo'",
@@ -22,6 +22,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "bun-types": "^1.1.20",
     "typescript": "^5.5.4"
   }
 }

@@ -22,19 +22,48 @@ export const suite02_seed = Effect.gen(function* () {
   const cfg = yield* service(AppConfig);
   const { client: admin } = yield* service(SupabaseAdmin);
 
+  const tryP = <T>(fn: () => Promise<T>) =>
+    Effect.tryPromise({
+      try: fn,
+      catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+    });
+
+  const fmtSupabaseError = (error: unknown) => {
+    if (!error || typeof error !== "object") return String(error);
+    const err = error as { message?: string; details?: string; hint?: string };
+    return [err.message, err.details, err.hint].filter(Boolean).join(" | ");
+  };
+
+  const findUserIdByEmail = async (email: string) => {
+    const target = email.toLowerCase();
+    let page = 1;
+    while (true) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+      if (error) throw new Error(fmtSupabaseError(error));
+      const hit = data.users.find((u) => u.email?.toLowerCase() === target);
+      if (hit) return hit.id;
+      if (!data.nextPage || data.nextPage <= page) break;
+      page = data.nextPage;
+    }
+    return null;
+  };
+
   const cases = yield* Effect.all([
     testCase(
       "create orgs",
-      Effect.tryPromise(async () => {
+      tryP(async () => {
         const { data, error } = await admin
           .from("orgs")
-          .insert([
-            { name: `orgA-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID },
-            { name: `orgB-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID }
-          ])
+          .upsert(
+            [
+              { name: `orgA-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID },
+              { name: `orgB-${cfg.TEST_RUN_ID}`, test_run_id: cfg.TEST_RUN_ID }
+            ],
+            { onConflict: "test_run_id,name" }
+          )
           .select("id,name")
           .order("name");
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(fmtSupabaseError(error));
         if (!data || data.length < 2) throw new Error("org insert failed");
 
         // stash for later suites
@@ -46,14 +75,18 @@ export const suite02_seed = Effect.gen(function* () {
     ),
     testCase(
       "create auth users",
-      Effect.tryPromise(async () => {
+      tryP(async () => {
         const mk = async (email: string, password: string) => {
           const { data, error } = await admin.auth.admin.createUser({
             email,
             password,
             email_confirm: true
           });
-          if (error) throw new Error(error.message);
+          if (error) {
+            const existingId = await findUserIdByEmail(email);
+            if (existingId) return existingId;
+            throw new Error(fmtSupabaseError(error));
+          }
           if (!data.user) throw new Error("no user");
           return data.user.id;
         };
@@ -67,30 +100,35 @@ export const suite02_seed = Effect.gen(function* () {
     ),
     testCase(
       "insert profiles",
-      Effect.tryPromise(async () => {
+      tryP(async () => {
         const orgIds = (globalThis as any).__ORG_IDS__;
         const users = (globalThis as any).__USER_IDS__;
-        const { error } = await admin.from("profiles").insert([
-          {
-            user_id: users.uA,
-            org_id: orgIds.orgA,
-            role: "member",
-            test_run_id: cfg.TEST_RUN_ID
-          },
-          {
-            user_id: users.aA,
-            org_id: orgIds.orgA,
-            role: "admin",
-            test_run_id: cfg.TEST_RUN_ID
-          },
-          {
-            user_id: users.uB,
-            org_id: orgIds.orgB,
-            role: "member",
-            test_run_id: cfg.TEST_RUN_ID
-          }
-        ]);
-        if (error) throw new Error(error.message);
+        const { error } = await admin
+          .from("profiles")
+          .upsert(
+            [
+              {
+                user_id: users.uA,
+                org_id: orgIds.orgA,
+                role: "member",
+                test_run_id: cfg.TEST_RUN_ID
+              },
+              {
+                user_id: users.aA,
+                org_id: orgIds.orgA,
+                role: "admin",
+                test_run_id: cfg.TEST_RUN_ID
+              },
+              {
+                user_id: users.uB,
+                org_id: orgIds.orgB,
+                role: "member",
+                test_run_id: cfg.TEST_RUN_ID
+              }
+            ],
+            { onConflict: "user_id" }
+          );
+        if (error) throw new Error(fmtSupabaseError(error));
       })
     )
   ]);

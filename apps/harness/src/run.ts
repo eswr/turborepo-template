@@ -1,4 +1,5 @@
 import "./dotenv";
+import { $ } from "bun";
 import { Effect, Layer } from "effect";
 import { AppConfigLive } from "./services/AppConfig";
 import { SupabaseAnonLive, SupabaseAdminLive } from "./services/Supabase";
@@ -8,7 +9,7 @@ import { suite01 } from "./suites/01_smoke";
 import { suite02_seed } from "./suites/02_seed";
 import { suite03_rls } from "./suites/03_rls";
 
-const mode = process.argv[2] as "seed" | "test" | undefined;
+const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
 const program = Effect.gen(function* () {
   const startedAt = new Date().toISOString();
@@ -41,7 +42,7 @@ const program = Effect.gen(function* () {
 
   // Bun disallows top-level await inside Effect.gen; write via Effect.
   yield* Effect.tryPromise(async () => {
-    await Bun.mkdir("reports", { recursive: true });
+    await $`mkdir -p reports`;
     await Bun.write(
       `reports/report-${testRunId}.json`,
       JSON.stringify(report, null, 2)
@@ -56,13 +57,8 @@ const program = Effect.gen(function* () {
 const ClientsLive = Layer.mergeAll(SupabaseAnonLive, SupabaseAdminLive, PgDirectLive);
 const MainLive = Layer.provideMerge(ClientsLive, AppConfigLive);
 
-// Build a Context from the Layer (requires Scope), then provide it.
-const main = Effect.scoped(
-  Effect.gen(function* () {
-    const ctx = yield* Layer.build(MainLive);
-    yield* Effect.provide(program, ctx);
-  })
-);
+// Provide the layer and scope it so the environment requirement is fully satisfied.
+const main = Effect.scoped(Effect.provide(program, MainLive));
 
 Effect.runPromise(main).catch((e) => {
   console.error(e);

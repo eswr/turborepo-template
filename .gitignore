@@ -26,3 +26,5 @@ apps/harness/reports/*.json
 
 # misc
 .DS_Store
+
+.turbo
