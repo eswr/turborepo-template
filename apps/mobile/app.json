@@ -1,4 +1,6 @@
 {
-  "name": "Mobile",
-  "displayName": "Mobile"
+  "expo": {
+    "name": "jukebox",
+    "slug": "jukebox"
+  }
 }
