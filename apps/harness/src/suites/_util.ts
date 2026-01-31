@@ -1,16 +1,18 @@
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import type { TestCaseResult } from "../types";
 
-export const testCase = (name: string, eff: Effect.Effect<unknown>) =>
+export const testCase = <A, E, R>(name: string, eff: Effect.Effect<A, E, R>) =>
   // Capture timing even on failure.
   Effect.timed(Effect.either(eff)).pipe(
     Effect.map(([duration, either]) => {
+      const durationMs = Number(Duration.toMillis(duration));
+
       if (either._tag === "Left") {
-        const e = either.left;
+        const e: unknown = (either as any).left;
         return {
           name,
           status: "fail",
-          durationMs: Number(duration.millis),
+          durationMs,
           error:
             e instanceof Error
               ? `${e.name}: ${e.message}\n${e.stack ?? ""}`
@@ -20,6 +22,6 @@ export const testCase = (name: string, eff: Effect.Effect<unknown>) =>
         } satisfies TestCaseResult;
       }
 
-      return { name, status: "pass", durationMs: Number(duration.millis) } satisfies TestCaseResult;
+      return { name, status: "pass", durationMs } satisfies TestCaseResult;
     })
   );

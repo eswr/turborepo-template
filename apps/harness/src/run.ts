@@ -82,7 +82,10 @@ const program = Effect.gen(function* () {
 
   const finishedAt = new Date().toISOString();
 
-  const diagnostics = await collectDiagnostics();
+  const diagnostics = yield* Effect.tryPromise({
+    try: () => collectDiagnostics(),
+    catch: (e) => (e instanceof Error ? e : new Error(String(e)))
+  });
 
   const suiteTimings = suites.map((s) => ({
     suite: s.suite,

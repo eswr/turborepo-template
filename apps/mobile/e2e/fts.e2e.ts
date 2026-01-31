@@ -25,7 +25,7 @@ describe("fts", () => {
     await element(by.id(e2eIds.ftsSearchButton)).tap();
     await expect(element(by.id(e2eIds.ftsResults))).toBeVisible();
     await expect(element(by.id(e2eIds.ftsResults))).toHaveText(
-      expect.stringContaining("Battery")
+      "Battery health report\nUnrelated title"
     );
   });
 });

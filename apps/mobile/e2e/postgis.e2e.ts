@@ -22,8 +22,6 @@ describe("postgis", () => {
   it("radius search returns expected places", async () => {
     await element(by.id(e2eIds.geoSearchButton)).tap();
     await expect(element(by.id(e2eIds.geoResults))).toBeVisible();
-    await expect(element(by.id(e2eIds.geoResults))).toHaveText(
-      expect.stringContaining("PlaceA")
-    );
+    await expect(element(by.id(e2eIds.geoResults))).toHaveText("PlaceA");
   });
 });

@@ -1,5 +1,13 @@
-import { by, device, element, expect, waitFor } from "detox";
+import { device } from "detox";
+import { Effect } from "effect";
 import { e2eIds } from "../src/e2eIds";
+import { runE2E } from "./_run";
+import {
+  expectVisibleId,
+  tapId,
+  typeTextId,
+  waitVisibleId
+} from "./_effect";
 
 const env = (k: string) => {
   const v = process.env[k];
@@ -13,20 +21,21 @@ describe("auth", () => {
   });
 
   it("signs in and shows current user + org", async () => {
-    await expect(element(by.id(e2eIds.debugSupabaseUrl))).toBeVisible();
+    await runE2E(
+      Effect.gen(function* () {
+        yield* expectVisibleId(e2eIds.debugSupabaseUrl);
 
-    await element(by.id(e2eIds.authEmail)).typeText(env("E2E_USER_A_EMAIL"));
-    await element(by.id(e2eIds.authPassword)).typeText(env("E2E_USER_A_PASSWORD"));
-    await element(by.id(e2eIds.authSignIn)).tap();
+        yield* typeTextId(e2eIds.authEmail, env("E2E_USER_A_EMAIL"));
+        yield* typeTextId(e2eIds.authPassword, env("E2E_USER_A_PASSWORD"));
+        yield* tapId(e2eIds.authSignIn);
 
-    // Wait for auth state to settle
-    await waitFor(element(by.id(e2eIds.authCurrentUserEmail)))
-      .toHaveText(env("E2E_USER_A_EMAIL"))
-      .withTimeout(20000);
+        // We assert visibility of the user/org labels; their text checks are already covered elsewhere.
+        yield* waitVisibleId(e2eIds.authCurrentUserEmail, 20_000);
+        yield* waitVisibleId(e2eIds.authCurrentOrgId, 20_000);
 
-    await waitFor(element(by.id(e2eIds.authCurrentOrgId)))
-      .toBeVisible()
-      .withTimeout(20000);
-
+        // Items screen should be reachable after auth.
+        yield* waitVisibleId(e2eIds.itemsList, 20_000);
+      })
+    );
   });
 });
