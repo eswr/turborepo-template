@@ -59,6 +59,12 @@ The summary includes:
 - `suiteTimings` (ms)
 - `diagnostics` (Supabase URL, DB host/port/db/user, Node version, git SHA)
 
+For a human-friendly view:
+```bash
+cd apps/harness
+bun run report:pretty
+```
+
 ## Troubleshooting
 - **Android can’t reach Supabase**: ensure app uses `http://10.0.2.2:54321` (shown via `debug.supabaseUrl` label in app).
 - **RLS tests failing**: ensure tests use anon/auth client; admin client is only for seed/teardown.
