@@ -11,6 +11,12 @@
 cd supabase-feature-tests
 cp .env.example .env
 
+# One-shot backend setup + run
+bun run backend:all
+```
+
+(Expanded form)
+```bash
 # Start Supabase stack
 bun run supabase:start
 
