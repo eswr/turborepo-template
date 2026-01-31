@@ -38,6 +38,16 @@ export const suite13_teardown = Effect.gen(function* () {
       })
     ),
     testCase(
+      "teardown: delete item_comments",
+      tryP(async () => {
+        const { error } = await admin
+          .from("item_comments")
+          .delete()
+          .eq("test_run_id", cfg.TEST_RUN_ID);
+        if (error) throw new Error(error.message);
+      })
+    ),
+    testCase(
       "teardown: delete items",
       tryP(async () => {
         const { error } = await admin
@@ -106,6 +116,7 @@ export const suite13_teardown = Effect.gen(function* () {
         const tables = [
           "messages",
           "audit_log",
+          "item_comments",
           "items",
           "docs",
           "places",
@@ -136,11 +147,6 @@ export const suite13_teardown = Effect.gen(function* () {
             const { data, error } = await anyAdmin.getUserById(id);
             if (error) {
               // treat as deleted if not found
-              const msg = String(error.message ?? "");
-              if (!msg.toLowerCase().includes("not found")) {
-                // some backends return 404 via error; accept it
-                continue;
-              }
               continue;
             }
             if (data?.user) throw new Error(`user still exists: ${id}`);
@@ -149,6 +155,29 @@ export const suite13_teardown = Effect.gen(function* () {
             if (error) throw new Error(error.message);
             if (data.users.some((u: any) => u.id === id)) throw new Error(`user still exists: ${id}`);
           }
+        }
+      })
+    ),
+    testCase(
+      "teardown: verify auth users deleted by email",
+      tryP(async () => {
+        const emails = [
+          process.env.E2E_USER_A_EMAIL,
+          process.env.E2E_ADMIN_A_EMAIL,
+          process.env.E2E_USER_B_EMAIL
+        ].filter(Boolean) as string[];
+
+        const target = new Set(emails.map((e) => e.toLowerCase()));
+
+        // Scan first 3 pages (should be enough for local)
+        for (let page = 1; page <= 3; page++) {
+          const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+          if (error) throw new Error(error.message);
+          for (const u of data.users) {
+            const em = (u.email ?? "").toLowerCase();
+            if (target.has(em)) throw new Error(`user still exists by email: ${em}`);
+          }
+          if (!data.nextPage) break;
         }
       })
     ),
