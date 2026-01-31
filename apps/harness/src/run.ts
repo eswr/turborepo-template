@@ -21,6 +21,7 @@ import { suite13_teardown } from "./suites/13_teardown";
 import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 import { suite15_fk } from "./suites/15_fk";
 import { suite16_seed_idempotent } from "./suites/16_seed_idempotent";
+import { preflightSupabase } from "./preflightSupabase";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
@@ -40,7 +41,6 @@ const program = Effect.gen(function* () {
     // (Turbo runs supabase:start separately; this is for `cd apps/harness && bun run src/run.ts test`.)
     const dbUrl = process.env.DATABASE_URL;
     if (!dbUrl) throw new Error("Missing DATABASE_URL");
-    const { preflightSupabase } = await import("./preflightSupabase");
     yield* preflightSupabase(dbUrl);
 
     // Make `bun run src/run.ts test` standalone and deterministic.
