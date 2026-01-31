@@ -21,7 +21,6 @@ import { suite13_teardown } from "./suites/13_teardown";
 import { suite14_rpc_rollback } from "./suites/14_rpc_rollback";
 import { suite15_fk } from "./suites/15_fk";
 import { suite16_seed_idempotent } from "./suites/16_seed_idempotent";
-import { fileExists } from "./preflight";
 
 const mode = Bun.argv[2] as "seed" | "test" | undefined;
 
@@ -37,13 +36,9 @@ const program = Effect.gen(function* () {
   if (mode === "seed") {
     suites.push(yield* suite02_seed);
   } else if (mode === "test") {
-    // Make `bun run src/run.ts test` standalone: ensure seed context exists.
-    // Turbo normally runs `seed` separately, but direct invocation should be robust.
-    const seedPath = `reports/seed-${testRunId}.json`;
-    const hasSeed = yield* fileExists(seedPath);
-    if (!hasSeed) {
-      suites.push(yield* suite02_seed);
-    }
+    // Make `bun run src/run.ts test` standalone and deterministic.
+    // Always run seed (idempotent) because teardown may have deleted users/orgs.
+    suites.push(yield* suite02_seed);
 
     suites.push(yield* suite03_rls);
     suites.push(yield* suite04_constraints);
