@@ -7,9 +7,8 @@
       "enabled": true
     },
     "gluestack-mcp": {
-      "type": "stdio",
-      "command": "bun",
-      "args": ["/Users/spoorthygurajala/mcp/gluestack-mcp/index.js"],
+      "type": "local",
+      "command": ["bun", "/Users/spoorthygurajala/mcp/gluestack-mcp/index.js"],
       "enabled": true
     }
   }
