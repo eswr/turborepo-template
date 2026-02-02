@@ -27,6 +27,8 @@ describe("realtime", () => {
     await runE2E(
       Effect.gen(function* () {
         yield* tapId(e2eIds.realtimeSubscribe);
+        // Wait for subscription to be established before sending
+        yield* waitVisibleId(e2eIds.realtimeSubscribed, 10_000);
         yield* tapId(e2eIds.realtimeSend);
         yield* expectVisibleId(e2eIds.realtimeLastMessage);
         // give realtime some time to deliver

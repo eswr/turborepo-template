@@ -1,0 +1,22 @@
+{
+  "name": "@jukebox/figma-token-extractor",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "bin": {
+    "extract-tokens": "./src/cli.ts"
+  },
+  "scripts": {
+    "extract": "bun run src/cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "change-case": "^5.4.4",
+    "chalk": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}

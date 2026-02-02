@@ -28,9 +28,12 @@ export const RealtimeScreen: React.FC = () => {
           if (typeof body === "string") setLast(body);
         },
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          setSubscribed(true);
+        }
+      });
 
-    setSubscribed(true);
     // keep reference via supabase internal channel registry
     void channel;
   };
@@ -53,6 +56,7 @@ export const RealtimeScreen: React.FC = () => {
         title="Subscribe"
         onPress={subscribe}
       />
+      {subscribed && <Text testID={e2eIds.realtimeSubscribed}>subscribed</Text>}
       <Button
         testID={e2eIds.realtimeSend}
         title="Send message"

@@ -28,6 +28,7 @@ export const e2eIds = {
   jsonbResults: "jsonb.results",
 
   realtimeSubscribe: "realtime.subscribe",
+  realtimeSubscribed: "realtime.subscribed",
   realtimeSend: "realtime.send",
   realtimeLastMessage: "realtime.lastMessage",
   realtimeLastBody: "realtime.lastBody",

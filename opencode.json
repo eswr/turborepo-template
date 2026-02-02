@@ -10,6 +10,11 @@
       "type": "local",
       "command": ["bun", "/Users/spoorthygurajala/mcp/gluestack-mcp/index.js"],
       "enabled": true
+    },
+    "supabase": {
+      "type": "remote",
+      "url": "http://127.0.0.1:54321/mcp",
+      "enabled": true
     }
   }
 }
