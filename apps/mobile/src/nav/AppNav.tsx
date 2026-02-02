@@ -31,9 +31,19 @@ const Tabs = createBottomTabNavigator<TabsParamList>();
 
 const tabButton = (testID: string) => {
   // Detox needs stable selectors for tabs. React Navigation's tabBarButton gives us a
-  // button component contract, but the ref typing doesn't always match Pressable's
+  // button component contract, but ref typing doesn't always match Pressable's
   // typing cleanly across RN versions, so we cast.
-  return (props: unknown) => <Pressable {...(props as any)} testID={testID} />;
+  return (props: unknown) => (
+    <Pressable
+      {...(props as any)}
+      testID={testID}
+      style={{
+        minHeight: 44, // iOS hittable minimum
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    />
+  );
 };
 
 const MainTabs = () => {

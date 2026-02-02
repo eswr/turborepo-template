@@ -79,6 +79,46 @@ export const dismissKeyboard = () =>
     catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });
 
+/**
+ * Dismiss iOS system dialogs like "Save Password?" that block the UI.
+ * This tries to tap common dismiss buttons on system alerts.
+ */
+export const dismissSystemDialogs = () =>
+  Effect.tryPromise({
+    try: async () => {
+      // Give the system dialog a moment to appear
+      await new Promise((r) => setTimeout(r, 1000));
+
+      // Try to dismiss "Save Password?" dialog by tapping "Not Now" or similar
+      const dismissButtons = [
+        "Not Now",
+        "Later",
+        "Cancel",
+        "Don't Save",
+        "No Thanks",
+      ];
+
+      for (const buttonText of dismissButtons) {
+        try {
+          const btn = element(by.label(buttonText));
+          // Check if button exists and is visible
+          await waitFor(btn).toBeVisible().withTimeout(500);
+          await btn.tap();
+          // If we successfully tapped, wait a moment and return
+          await new Promise((r) => setTimeout(r, 500));
+          return;
+        } catch {
+          // Button not found, try next
+          continue;
+        }
+      }
+    },
+    catch: () => {
+      // Ignore errors - dialog may not be present
+      return new Error("No system dialog found (this is OK)");
+    },
+  });
+
 export const expectVisibleId = (id: string) =>
   Effect.tryPromise({
     try: async () => {

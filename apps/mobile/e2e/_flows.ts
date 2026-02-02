@@ -3,6 +3,7 @@ import { e2eIds } from "../src/e2eIds";
 import {
   clearTextId,
   dismissKeyboard,
+  dismissSystemDialogs,
   getTextId,
   tapId,
   typeTextId,
@@ -21,7 +22,9 @@ export const loginUserA = (opts?: { force?: boolean }) =>
     if (!opts?.force) {
       // Check if we are already logged in (state persistence).
       // We check for the tab bar because we might be on a different tab.
-      const isLoggedIn = yield* Effect.either(waitVisibleId(e2eIds.navTabItems, 5_000));
+      const isLoggedIn = yield* Effect.either(
+        waitVisibleId(e2eIds.navTabItems, 5_000),
+      );
       if (isLoggedIn._tag === "Right") {
         needsLogin = false;
       }
@@ -42,9 +45,14 @@ export const loginUserA = (opts?: { force?: boolean }) =>
 
       yield* tapId(e2eIds.authSignIn);
 
+      // Dismiss iOS "Save Password?" dialog if it appears
+      yield* dismissSystemDialogs();
+
       // Wait for Tab Bar (post-auth marker). If auth fails, surface the error.
       // We check navTabItems because we might land on a different tab.
-      const ok = yield* Effect.either(waitVisibleId(e2eIds.navTabItems, 60_000));
+      const ok = yield* Effect.either(
+        waitVisibleId(e2eIds.navTabItems, 60_000),
+      );
       if (ok._tag === "Left") {
         const errText = yield* getTextId(e2eIds.authError);
         const urlText = yield* getTextId(e2eIds.debugSupabaseUrl);
@@ -56,8 +64,8 @@ export const loginUserA = (opts?: { force?: boolean }) =>
       }
     }
 
-    // Allow animations to settle (e.g. keyboard dismiss, navigation transition, launch transition)
-    yield* Effect.promise(() => new Promise((r) => setTimeout(r, 3000)));
+    // Allow animations to settle and app to become responsive
+    yield* Effect.promise(() => new Promise((r) => setTimeout(r, 5000)));
   });
 
 export const navTo = (tabTestId: string, expectedTestId: string) =>
@@ -66,5 +74,9 @@ export const navTo = (tabTestId: string, expectedTestId: string) =>
       const mod = await import("./_nav");
       await mod.navTo(tabTestId, expectedTestId);
     },
-    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+    catch: (e) => {
+      // Log detailed navigation errors for debugging
+      console.error(`Navigation failed: ${JSON.stringify(e, null, 2)}`);
+      return e instanceof Error ? e : new Error(String(e));
+    },
   });

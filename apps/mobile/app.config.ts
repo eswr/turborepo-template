@@ -7,6 +7,11 @@ import type { ExpoConfig } from "expo/config";
 
 export default (): ExpoConfig => {
   const get = (k: string, def?: string) => process.env[k] ?? def;
+  const getBool = (k: string, def?: boolean) => {
+    const val = process.env[k];
+    if (val === undefined) return def;
+    return val === "true" || val === "1";
+  };
 
   return {
     name: "jukebox",
@@ -14,15 +19,18 @@ export default (): ExpoConfig => {
     version: "1.0.0",
     orientation: "portrait",
     userInterfaceStyle: "light",
-    newArchEnabled: true,
+    newArchEnabled: getBool("NEW_ARCH_ENABLED", true),
     ios: {
       supportsTablet: true,
       bundleIdentifier: get("IOS_BUNDLE_ID", "com.eswr.jukebox"),
     },
     android: {
       package: get("ANDROID_PACKAGE", "com.eswr.jukebox"),
-      edgeToEdgeEnabled: true,
-      predictiveBackGestureEnabled: false,
+      edgeToEdgeEnabled: getBool("ANDROID_EDGE_TO_EDGE_ENABLED", true),
+      predictiveBackGestureEnabled: getBool(
+        "ANDROID_PREDICTIVE_BACK_GESTURE_ENABLED",
+        false,
+      ),
     },
     extra: {
       SUPABASE_ANON_KEY:

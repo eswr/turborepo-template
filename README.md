@@ -64,8 +64,10 @@ bun run e2e:android
 
 - Tasks that depend on live DB state are intentionally `cache: false` in `turbo.json`.
 - Reports are written into `apps/harness/reports/`.
+- **Tool versions are locked** - see `TOOL_VERSIONS.md` for compatibility requirements
 
 See:
 
 - `docs/runbook.md` for how to run
 - `docs/spec.md` for conventions / design
+- `TOOL_VERSIONS.md` for locked tool versions

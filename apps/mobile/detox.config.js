@@ -38,4 +38,13 @@ module.exports = {
       app: "ios.debug",
     },
   },
+  // Behavior settings to handle system dialogs
+  behavior: {
+    init: {
+      exposeGlobals: true,
+    },
+    cleanup: {
+      shutdownDevice: false,
+    },
+  },
 };

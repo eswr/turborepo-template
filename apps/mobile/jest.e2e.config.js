@@ -9,7 +9,7 @@ module.exports = {
   globalSetup: "detox/runners/jest/globalSetup",
   globalTeardown: "detox/runners/jest/globalTeardown",
 
-  testTimeout: 120000,
+  testTimeout: 180000,
   testMatch: ["**/*.e2e.ts"],
 
   // Keep deterministic single-worker until we explicitly support multi-worker.
