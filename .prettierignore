@@ -12,3 +12,6 @@ apps/mobile/android/**
 
 # Detox artifacts (if any)
 apps/mobile/artifacts/**
+
+# supabase-types
+packages/supabase-types/src/database.types.ts
