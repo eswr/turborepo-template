@@ -32,7 +32,7 @@ export interface SignedUrlOptions {
     width?: number;
     height?: number;
     quality?: number;
-    format?: "origin" | "avif";
+    format?: "origin";
   };
 }
 
@@ -191,7 +191,7 @@ export function storage(client: SupabaseClient): StorageHelpers {
       const { data, error } = await client.storage
         .from(bucket)
         .createSignedUrls(paths, options.expiresIn ?? 3600, {
-          download: options.download,
+          download: options.download ?? false,
         });
 
       if (error) {

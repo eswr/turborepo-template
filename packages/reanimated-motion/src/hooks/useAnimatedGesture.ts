@@ -47,7 +47,7 @@ export interface AnimatedGestureReturn {
   gestureState: { value: GestureState };
   /** Animated style with transforms */
   animatedStyle: {
-    transform: { translateX: number }[] | { translateY: number }[];
+    transform: ({ translateX: number } | { translateY: number })[];
   };
   /** Reset position */
   reset: () => void;

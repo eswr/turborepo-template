@@ -112,7 +112,7 @@ export const spacingScaleRule: LintRule = {
 
     while ((match = spacingRegex.exec(content)) !== null) {
       const fullMatch = match[0];
-      const value = parseFloat(match[1]);
+      const value = parseFloat(match[1] || "0");
 
       // Skip if it's in a comment
       const lineStart = content.lastIndexOf("\n", match.index) + 1;

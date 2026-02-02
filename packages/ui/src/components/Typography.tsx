@@ -94,28 +94,32 @@ export const Typography: React.FC<TypographyProps> = ({
   }
 
   // Combine all styles
-  const combinedStyles = StyleSheet.flatten([
-    variantStyles && {
-      fontFamily: variantStyles.fontFamily,
-      fontSize: variantStyles.fontSize,
-      fontWeight: variantStyles.fontWeight,
-      lineHeight: variantStyles.lineHeight * (variantStyles.fontSize || 16),
-      letterSpacing: variantStyles.letterSpacing,
-      textTransform: variantStyles.textTransform,
-    },
-    fontFamily && { fontFamily },
-    fontSize && { fontSize },
-    fontWeight && { fontWeight },
-    lineHeight && {
-      lineHeight: lineHeight * (fontSize || variantStyles?.fontSize || 16),
-    },
-    letterSpacing !== undefined && { letterSpacing },
-    resolvedColor && { color: resolvedColor },
-    textAlign && { textAlign },
-    textTransform && { textTransform },
-    textDecorationLine !== "none" && { textDecorationLine },
-    style,
-  ]);
+  const combinedStyles = StyleSheet.flatten(
+    [
+      variantStyles && {
+        fontFamily: variantStyles.fontFamily,
+        fontSize: variantStyles.fontSize,
+        fontWeight: variantStyles.fontWeight,
+        lineHeight: variantStyles.lineHeight * (variantStyles.fontSize || 16),
+        letterSpacing: variantStyles.letterSpacing,
+        ...((variantStyles as any).textTransform && {
+          textTransform: (variantStyles as any).textTransform,
+        }),
+      },
+      fontFamily && { fontFamily },
+      fontSize && { fontSize },
+      fontWeight && { fontWeight },
+      lineHeight && {
+        lineHeight: lineHeight * (fontSize || variantStyles?.fontSize || 16),
+      },
+      letterSpacing !== undefined && { letterSpacing },
+      resolvedColor && { color: resolvedColor },
+      textAlign && { textAlign },
+      textTransform && { textTransform },
+      textDecorationLine !== "none" && { textDecorationLine },
+      style,
+    ].filter(Boolean),
+  );
 
   return (
     <RNText

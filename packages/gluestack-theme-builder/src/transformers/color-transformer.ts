@@ -13,9 +13,9 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return result
     ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
+        r: parseInt(result[1] || "0", 16),
+        g: parseInt(result[2] || "0", 16),
+        b: parseInt(result[3] || "0", 16),
       }
     : null;
 }
@@ -152,7 +152,7 @@ export function transformColors(colors: ColorToken[]): GluestackColorTokens {
 
       if (categoryColors.length === 1) {
         // Single color - generate shades
-        const shades = generateShades(categoryColors[0].value, category);
+        const shades = generateShades(categoryColors[0]?.value || "", category);
         Object.assign(categoryObj, shades);
       } else {
         // Multiple colors - use as-is

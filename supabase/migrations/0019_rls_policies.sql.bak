@@ -1,0 +1,275 @@
+-- Row Level Security policies for Jukebox music platform
+-- Implements multi-tenant data isolation with role-based access controls
+
+begin;
+
+-- Artists RLS policies
+-- Anyone can view public artists
+create policy "Users can view public artists" on public.artists for select 
+using (is_public = true or auth.uid() is not null);
+
+-- Users can view their own artist profile
+create policy "Users can view own artists" on public.artists for select 
+using (auth.uid() = created_by);
+
+-- Users can create their own artist profile
+create policy "Users can create artists" on public.artists for insert 
+with check (auth.uid() is not null);
+
+-- Artists can update their own profile
+create policy "Artists can update own profile" on public.artists for update 
+using (auth.uid() = created_by);
+
+-- Add created_by column if not exists
+alter table public.artists add column if not exists created_by uuid references auth.users(id) on delete cascade default auth.uid();
+
+-- Albums RLS policies
+-- Anyone can view public albums
+create policy "Users can view public albums" on public.albums for select 
+using (is_public = true or auth.uid() is not null);
+
+-- Users can view albums they created or are public
+create policy "Users can view accessible albums" on public.albums for select 
+using (is_public = true or artist_id in (
+  select id from public.artists where created_by = auth.uid()
+));
+
+-- Users can create their own albums
+create policy "Users can create albums" on public.albums for insert 
+with check (auth.uid() is not null and artist_id in (
+  select id from public.artists where created_by = auth.uid()
+));
+
+-- Album owners can update their albums
+create policy "Album owners can update albums" on public.albums for update 
+using (auth.uid() = (
+  select created_by from public.artists where id = artist_id
+));
+
+-- Add created_by column if not exists
+alter table public.albums add column if not exists created_by uuid references auth.users(id) on delete cascade default auth.uid();
+
+-- Tracks RLS policies
+-- Anyone can view public tracks
+create policy "Users can view public tracks" on public.tracks for select 
+using (is_public = true or auth.uid() is not null);
+
+-- Users can view tracks from public albums or their own
+create policy "Users can view accessible tracks" on public.tracks for select 
+using (
+  is_public = true or 
+  album_id in (
+    select id from public.albums where 
+      is_public = true or 
+      artist_id in (select id from public.artists where created_by = auth.uid())
+  )
+);
+
+-- Users can upload their own tracks
+create policy "Users can create tracks" on public.tracks for insert 
+with check (
+  auth.uid() is not null and 
+  album_id in (
+    select id from public.albums where 
+      artist_id in (select id from public.artists where created_by = auth.uid())
+  )
+);
+
+-- Track creators can update their tracks
+create policy "Track creators can update tracks" on public.tracks for update 
+using (auth.uid() = created_by);
+
+-- Add created_by column if not exists
+alter table public.tracks add column if not exists created_by uuid references auth.users(id) on delete cascade default auth.uid();
+
+-- Playlists RLS policies
+-- Anyone can view public playlists
+create policy "Users can view public playlists" on public.playlists for select 
+using (is_public = true or auth.uid() is not null);
+
+-- Users can view playlists they follow or own
+create policy "Users can view accessible playlists" on public.playlists for select 
+using (
+  is_public = true or 
+  creator_id = auth.uid() or 
+  id in (select playlist_id from public.playlist_follows where user_id = auth.uid())
+);
+
+-- Users can create their own playlists
+create policy "Users can create playlists" on public.playlists for insert 
+with check (auth.uid() is not null);
+
+-- Playlist owners can update their playlists
+create policy "Playlist owners can update playlists" on public.playlists for update 
+using (creator_id = auth.uid());
+
+-- Playlist members can add tracks to collaborative playlists
+create policy "Members can add tracks to collaborative playlists" on public.playlists for update 
+using (
+  is_collaborative = true and 
+  id in (select playlist_id from public.playlist_members where user_id = auth.uid() and role in ('owner', 'contributor'))
+);
+
+-- Playlist members can update their role-based permissions
+create policy "Members can update collaborative playlists" on public.playlist_members for update 
+using (
+  user_id = auth.uid() and 
+  role in ('owner', 'contributor')
+);
+
+-- Users can follow playlists
+create policy "Users can follow playlists" on public.playlist_follows for insert 
+with check (auth.uid() is not null);
+
+-- Users can unfollow playlists
+create policy "Users can unfollow playlists" on public.playlist_follows for delete 
+using (
+  user_id = auth.uid()
+);
+
+-- Listening Parties RLS policies
+-- Users can view public parties
+create policy "Users can view public parties" on public.listening_parties for select 
+using (is_public = true or host_id = auth.uid() or id in (
+  select party_id from public.party_participants where user_id = auth.uid() and is_active = true
+));
+
+-- Users can view parties they're invited to or host
+create policy "Users can view accessible parties" on public.listening_parties for select 
+using (
+  host_id = auth.uid() or 
+  id in (select party_id from public.party_participants where user_id = auth.uid() and is_active = true)
+);
+
+-- Users can create their own parties
+create policy "Users can create parties" on public.listening_parties for insert 
+with check (auth.uid() is not null);
+
+-- Party hosts can update their parties
+create policy "Party hosts can update parties" on public.listening_parties for update 
+using (host_id = auth.uid());
+
+-- Users can join parties (if not at capacity)
+create policy "Users can join parties" on public.party_participants for insert 
+with check (
+  auth.uid() is not null and 
+  (
+    select count(*) < max_participants 
+    from public.listening_parties 
+    where id = party_id
+  )
+);
+
+-- Party participants can leave parties
+create policy "Participants can leave parties" on public.party_participants for update 
+using (
+  user_id = auth.uid() and 
+  is_host = false and 
+  new.is_active = false
+);
+
+-- Party participants can update their participation
+create policy "Participants can update own participation" on public.party_participants for update 
+using (
+  user_id = auth.uid() and 
+  is_host = false
+);
+
+-- Track Likes RLS policies
+-- Users can see their own likes
+create policy "Users can view own likes" on public.track_likes for select 
+using (user_id = auth.uid());
+
+-- Users can like tracks
+create policy "Users can like tracks" on public.track_likes for insert 
+with check (auth.uid() is not null);
+
+-- Users can unlike tracks
+create policy "Users can unlike tracks" on public.track_likes for delete 
+using (user_id = auth.uid());
+
+-- User Follows RLS policies
+-- Users can see their own follows
+create policy "Users can view own follows" on public.user_follows for select 
+using (follower_id = auth.uid());
+
+-- Users can follow other users
+create policy "Users can follow others" on public.user_follows for insert 
+with check (
+  follower_id = auth.uid() and 
+  follower_id != following_id
+);
+
+-- Users can unfollow others
+create policy "Users can unfollow others" on public.user_follows for delete 
+using (
+  follower_id = auth.uid()
+);
+
+-- Vinyl Player Sessions RLS policies
+-- Users can view their own vinyl sessions
+create policy "Users can view own vinyl sessions" on public.vinyl_player_sessions for select 
+using (user_id = auth.uid());
+
+-- Users can create their own vinyl sessions
+create policy "Users can create vinyl sessions" on public.vinyl_player_sessions for insert 
+with check (auth.uid() is not null);
+
+-- Users can update their own vinyl sessions
+create policy "Users can update own vinyl sessions" on public.vinyl_player_sessions for update 
+using (user_id = auth.uid());
+
+-- Neon Effects RLS policies
+-- Users can view their own neon effects
+create policy "Users can view own neon effects" on public.neon_effects for select 
+using (user_id = auth.uid());
+
+-- Users can create their own neon effects
+create policy "Users can create neon effects" on public.neon_effects for insert 
+with check (auth.uid() is not null);
+
+-- Users can update their own neon effects
+create policy "Users can update own neon effects" on public.neon_effects for update 
+using (user_id = auth.uid());
+
+-- Activity Feed RLS policies
+-- Users can view their own activity
+create policy "Users can view own activity" on public.activity_feed for select 
+using (actor_id = auth.uid());
+
+-- Users can see activity from users they follow
+create policy "Users can view followed activity" on public.activity_feed for select 
+using (
+  actor_id in (select following_id from public.user_follows where follower_id = auth.uid())
+);
+
+-- Real-time Messages RLS policies
+-- Users can view their own realtime messages
+create policy "Users can view own realtime messages" on public.realtime_messages for select 
+using (user_id = auth.uid());
+
+-- System can broadcast to realtime channels
+create policy "System broadcast to realtime channels" on public.realtime_messages for insert 
+using (auth.role() = 'authenticated');
+
+-- Function to check if user is following another user
+create or replace function public.is_following(follower_id uuid, following_id uuid)
+returns boolean as $$
+begin
+  return exists (
+    select 1 from public.user_follows 
+    where follower_id = is_following.follower_id 
+      and following_id = is_following.following_id
+  );
+end;
+$$ language plpgsql security definer;
+
+comment on policy 'Users can view public artists' is 'Allows anyone to view public artist profiles';
+comment on policy 'Users can view own artists' is 'Users can only view their own artist profiles';
+comment on policy 'Users can create artists' is 'Authenticated users can create artist profiles';
+comment on policy 'Album owners can update albums' is 'Only album creators can update album information';
+comment on policy 'Playlist members can add tracks to collaborative playlists' is 'Contributors can add tracks to collaborative playlists';
+comment on policy 'Users can join parties' is 'Users can join parties if not at capacity limit';
+comment on policy 'System broadcast to realtime channels' is 'Authenticated system can broadcast to real-time channels';
+
+commit;

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@acme/supabase-types";
 import { supabaseConfig } from "../config/supabase";

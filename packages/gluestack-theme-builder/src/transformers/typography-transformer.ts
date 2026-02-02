@@ -34,7 +34,7 @@ export function transformFonts(
 
   // Ensure we have semantic font keys
   if (!fonts.heading && Object.keys(fonts).length > 0) {
-    fonts.heading = Object.values(fonts)[0];
+    fonts.heading = Object.values(fonts)[0] || "";
   }
   if (!fonts.body) {
     fonts.body = fonts.heading || "System";

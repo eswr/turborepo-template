@@ -73,9 +73,7 @@ Request from reporter:
 
 **Files to Investigate:**
 
--
-
-**Related Bugs/PRs:**
+- **Related Bugs/PRs:**
 
 -
 

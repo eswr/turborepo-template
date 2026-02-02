@@ -60,6 +60,8 @@ export const tokenUsageRule: LintRule = {
     while ((match = stylePattern.exec(content)) !== null) {
       const styleContent = match[1];
 
+      if (!styleContent) continue;
+
       // Skip if it's mostly token references
       if (usesToken(styleContent)) {
         continue;
@@ -102,12 +104,14 @@ export const tokenUsageRule: LintRule = {
     while ((match = styleSheetPattern.exec(content)) !== null) {
       const sheetContent = match[1];
 
+      if (!sheetContent) continue;
+
       // Look for potential magic numbers
       const magicNumberPattern = /:\s*(\d+)(?![0-9.])/g;
       let numMatch: RegExpExecArray | null;
 
       while ((numMatch = magicNumberPattern.exec(sheetContent)) !== null) {
-        const value = parseInt(numMatch[1], 10);
+        const value = parseInt(numMatch[1] || "0", 10);
 
         // Skip small values and common safe values
         if (value <= 2 || value === 100 || value === 1000) {
@@ -121,10 +125,9 @@ export const tokenUsageRule: LintRule = {
 
         if (!isStandardValue) {
           // This might be a magic number
-          const context = sheetContent.slice(
-            Math.max(0, numMatch.index - 30),
-            numMatch.index + 10,
-          );
+          const startIndex = Math.max(0, (numMatch.index || 0) - 30);
+          const endIndex = (numMatch.index || 0) + 10;
+          const context = sheetContent.slice(startIndex, endIndex);
 
           // Don't flag if it's clearly not a spacing/size value
           if (/flex|opacity|zIndex|aspectRatio/i.test(context)) {

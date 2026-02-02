@@ -1,0 +1,201 @@
+-- Performance optimizations and materialized views for Jukebox music platform
+-- Creates fast access patterns for large-scale music data
+
+begin;
+
+-- Materialized views for trending content
+create materialized view public.trending_artists as
+select 
+  a.*,
+  (a.followers_count * 0.7 + count(t.id) * 0.3) as trending_score
+from public.artists a
+left join public.albums al on al.artist_id = a.id
+left join public.tracks t on t.album_id = al.id
+where a.verified = true
+  and al.is_public = true
+  and t.created_at > now() - interval '30 days'
+group by a.id, a.name, a.bio, a.image_url, a.genres, a.followers_count, a.created_at, a.updated_at
+having count(t.id) > 0
+order by trending_score desc;
+
+create materialized view public.trending_tracks as
+select 
+  t.*,
+  al.title as album_title,
+  a.name as artist_name,
+  al.cover_art_url as album_cover,
+  (t.play_count * 0.8 + t.like_count * 0.2) as trending_score
+from public.tracks t
+join public.albums al on t.album_id = al.id
+join public.artists a on al.artist_id = a.id
+where t.is_public = true
+  and al.is_public = true
+  and t.created_at > now() - interval '30 days'
+order by trending_score desc;
+
+create materialized view public.trending_playlists as
+select 
+  p.*,
+  u.name as creator_name,
+  u.image_url as creator_avatar,
+  (p.play_count * 0.8 + p.likes_count * 0.2) as trending_score
+from public.playlists p
+join auth.users u on p.creator_id = u.id
+where p.is_public = true
+  and p.created_at > now() - interval '30 days'
+  and array_length(p.track_ids) > 0
+order by trending_score desc;
+
+create materialized view public.popular_genres as
+select 
+  genre,
+  count(distinct t.id) as track_count,
+  count(distinct al.id) as album_count,
+  sum(t.play_count) as total_plays,
+  avg(t.bpm) as avg_bpm
+from public.track_genres tg
+join public.tracks t on tg.track_id = t.id
+join public.albums al on t.album_id = al.id
+where t.is_public = true and al.is_public = true
+group by genre
+order by track_count desc;
+
+-- User discovery view for social recommendations
+create materialized view public.user_discovery as
+select 
+  u.id as user_id,
+  u.name,
+  u.image_url,
+  array_agg(distinct a.genre) as favorite_genres,
+  count(distinct al.id) as album_count,
+  count(distinct pf.id) as playlist_count,
+  (select count(*) from public.user_follows uf where uf.following_id = u.id) as following_count,
+  (select count(*) from public.user_follows uf where uf.follower_id = u.id) as followers_count
+from auth.users u
+left join public.artists a on a.created_by = u.id
+left join public.albums al on al.artist_id = a.id
+left join public.playlists pf on pf.creator_id = u.id
+where a.verified = true
+group by u.id, u.name, u.image_url;
+
+-- Vinyl player analytics view
+create materialized view public.vinyl_analytics as
+select 
+  vps.user_id,
+  count(*) as total_sessions,
+  sum(case when vps.is_playing then 1 else 0 end) as play_time_ms,
+  avg(vps.rpm) as avg_rpm,
+  sum(case when vps.scratch_velocity > 0 then 1 else 0 end) as scratch_count,
+  max(vps.created_at) as last_session
+from public.vinyl_player_sessions vps
+group by vps.user_id;
+
+-- Indexes for optimized queries
+create index if not exists idx_tracks_duration on public.tracks using btree(duration_ms);
+create index if not exists idx_tracks_bpm on public.tracks using btree(bpm);
+create index if not exists idx_tracks_explicit on public.tracks using btree(is_explicit);
+create index if not exists idx_albums_genre on public.albums using btree(genre);
+create index if not exists idx_artists_verified on public.artists using btree(verified);
+create index if not exists idx_playlists_track_count on public.playlists using btree(track_count desc);
+create index if not exists idx_party_participants_active_joined on public.party_participants using btree(is_active, joined_at desc);
+create index if not exists idx_activity_feed_target_type on public.activity_feed using btree(target_type, created_at desc);
+
+-- Refresh materialized views periodically
+create or replace function public.refresh_materialized_views()
+returns void as $$
+begin
+  refresh materialized view public.trending_artists;
+  refresh materialized view public.trending_tracks;
+  refresh materialized view public.trending_playlists;
+  refresh materialized view public.popular_genres;
+  refresh materialized view public.user_discovery;
+  refresh materialized view public.vinyl_analytics;
+end;
+$$ language plpgsql;
+
+-- Optimized search functions
+create or replace function public.search_tracks(query text, limit_count int default 20)
+returns table(id uuid, title, description, album_title, artist_name, cover_url, duration_ms, bpm, play_count, like_count, rank) as $$
+begin
+  return query
+  select 
+      t.id,
+      t.title,
+      ts_headline(t.title, 'highlight', 'highlight') as description,
+      al.title as album_title,
+      a.name as artist_name,
+      al.cover_art_url as cover_url,
+      t.duration_ms,
+      t.bpm,
+      t.play_count,
+      t.like_count,
+      ts_rank_cd(to_tsvector('english', coalesce(t.title, '') || ' ' || coalesce(a.name, ''))) as rank
+  from public.tracks t
+  join public.albums al on t.album_id = al.id
+  join public.artists a on al.artist_id = a.id
+  where 
+    t.is_public = true 
+    and al.is_public = true
+    and to_tsvector('english', coalesce(t.title, '') || ' ' || coalesce(a.name, ''))) @@ plainto_tsquery('english', query)
+  order by rank desc
+  limit limit_count;
+end;
+$$ language plpgsql;
+
+create or replace function public.search_playlists(query text, limit_count int default 20)
+returns table(id uuid, name, description, creator_name, creator_avatar, track_count, likes_count, play_count, rank) as $$
+begin
+  return query
+  select 
+      p.id,
+      p.name,
+      ts_headline(p.description, 'highlight', 'highlight') as description,
+      u.name as creator_name,
+      u.image_url as creator_avatar,
+      array_length(p.track_ids) as track_count,
+      p.likes_count,
+      p.play_count,
+      ts_rank_cd(to_tsvector('english', coalesce(p.name, '') || ' ' || coalesce(p.description, ''))) as rank
+  from public.playlists p
+  join auth.users u on p.creator_id = u.id
+  where 
+    p.is_public = true
+    and to_tsvector('english', coalesce(p.name, '') || ' ' || coalesce(p.description, ''))) @@ plainto_tsquery('english', query)
+  order by rank desc
+  limit limit_count;
+end;
+$$ language plpgsql;
+
+-- Periodic maintenance function
+create or replace function public.maintenance_cleanup()
+returns void as $$
+begin
+  -- Clean up old party participants who left
+  delete from public.party_participants 
+  where is_active = false and left_at < now() - interval '7 days';
+  
+  -- Archive old inactive playlists (keep for 90 days)
+  update public.playlists 
+  set is_public = false
+  where is_public = true 
+    and updated_at < now() - interval '90 days'
+    and array_length(track_ids) = 0;
+  
+  -- Clean up old realtime messages
+  delete from public.realtime_messages 
+  where created_at < now() - interval '24 hours';
+end;
+$$ language plpgsql;
+
+comment on materialized view public.trending_artists is 'Trending artists based on followers and recent activity';
+comment on materialized view public.trending_tracks is 'Popular tracks with engagement scoring';
+comment on materialized view public.trending_playlists is 'Trending playlists with social engagement metrics';
+comment on materialized view public.popular_genres is 'Aggregated genre popularity statistics';
+comment on materialized view public.user_discovery is 'User profile aggregation for recommendation algorithm';
+comment on materialized view public.vinyl_analytics is 'Vinyl player usage statistics and analytics';
+comment on function public.search_tracks is 'Full-text search with ranking for track discovery';
+comment on function public.search_playlists is 'Full-text search with ranking for playlist discovery';
+comment on function public.refresh_materialized_views is 'Periodic refresh for materialized views';
+comment on function public.maintenance_cleanup is 'Automated cleanup of stale data';
+
+commit;

@@ -114,6 +114,7 @@ function calculateGradientAngle(
   if (!handles || handles.length < 2) return undefined;
 
   const [start, end] = handles;
+  if (!start || !end) return undefined;
   const dx = end.x - start.x;
   const dy = end.y - start.y;
   const angle = Math.atan2(dy, dx) * (180 / Math.PI);

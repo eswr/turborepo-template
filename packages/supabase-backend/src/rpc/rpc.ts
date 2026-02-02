@@ -97,10 +97,10 @@ export function rpc(client: SupabaseClient): RpcHelpers {
       return data ?? [];
     },
 
-    async createItemWithAudit(params) {
+    async createItemWithAudit(params: any) {
       const { data, error } = await client.rpc(
-        "rpc_create_item_with_audit",
-        params,
+        "rpc_create_item_with_audit" as any,
+        params as any,
       );
 
       if (error) {
@@ -133,8 +133,8 @@ export function rpc(client: SupabaseClient): RpcHelpers {
 
     async call<T>(functionName: string, params?: Record<string, unknown>) {
       const { data, error } = await client.rpc(
-        functionName,
-        params as Record<string, unknown>,
+        functionName as any,
+        params as any,
       );
 
       if (error) {
@@ -163,10 +163,7 @@ export async function callRpc<T = unknown>(
   functionName: string,
   params?: Record<string, unknown>,
 ): Promise<T> {
-  const { data, error } = await client.rpc(
-    functionName,
-    params as Record<string, unknown>,
-  );
+  const { data, error } = await client.rpc(functionName as any, params as any);
 
   if (error) {
     throw new RpcError(

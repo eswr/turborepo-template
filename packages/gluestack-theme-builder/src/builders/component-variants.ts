@@ -77,7 +77,7 @@ function buildButtonTheme(tokens: GluestackTokens): ComponentTheme {
           _text: {
             color: "$primary500",
             textDecorationLine: "underline",
-          },
+          } as any,
           ":hover": {
             _text: { color: "$primary600" },
           },

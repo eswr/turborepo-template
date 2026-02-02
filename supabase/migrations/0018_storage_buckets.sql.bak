@@ -1,0 +1,153 @@
+-- Storage bucket configuration for Jukebox media assets
+-- Sets up secure access policies for audio files, artwork, and user avatars
+
+begin;
+
+-- Track files bucket for lossless audio
+create storage bucket if not exists track-files
+with (
+  allowed_mime_types = ['audio/flac', 'audio/wav', 'audio/mp3', 'audio/ogg', 'audio/aac'],
+  max_file_size = 104857600, -- 100MB in bytes
+  public = false,
+  file_size_limit = 104857600
+);
+
+-- Album artwork bucket for high-resolution images
+create storage bucket if not exists album-covers
+with (
+  allowed_mime_types = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'],
+  max_file_size = 10485760, -- 10MB in bytes
+  public = true,
+  transformations = {
+    cover_thumb = 'format=auto,width=300,height=300,quality=80'
+  }
+);
+
+-- User avatars bucket for profile pictures
+create storage bucket if not exists user-avatars
+with (
+  allowed_mime_types = ['image/jpeg', 'image/png', 'image/webp'],
+  max_file_size = 5242880, -- 5MB in bytes
+  public = true,
+  transformations = {
+    avatar_thumb = 'format=auto,width=150,height=150,quality=80',
+    avatar_medium = 'format=auto,width=300,height=300,quality=85'
+  }
+);
+
+-- Waveform data bucket for pre-computed audio visualizations
+create storage bucket if not exists track-waveforms
+with (
+  allowed_mime_types = ['application/json'],
+  max_file_size = 1048576, -- 10MB for JSON data
+  public = true,
+  file_size_limit = 1048576
+);
+
+-- Track metadata bucket for additional information
+create storage bucket if not exists track-metadata
+with (
+  allowed_mime_types = ['application/json'],
+  max_file_size = 1048576, -- 10MB for JSON metadata
+  public = true,
+  file_size_limit = 1048576
+);
+
+-- Row Level Security for storage access
+-- Users can upload their own tracks and see public tracks
+create policy "Users can upload to track-files" on storage.objects 
+for insert with check (
+  bucket_id = 'track-files'::uuid and 
+  auth.role() = 'authenticated' and 
+  storage.foldername(name)[1] = auth.uid()::text
+);
+
+-- Users can access their own files
+create policy "Users can view own track-files" on storage.objects 
+for select with check (
+  bucket_id = 'track-files'::uuid and 
+  auth.role() = 'authenticated' and 
+  storage.foldername(name)[1] = auth.uid()::text
+);
+
+-- Users can update their own files
+create policy "Users can update own track-files" on storage.objects 
+for update with check (
+  bucket_id = 'track-files'::uuid and 
+  auth.role() = 'authenticated' and 
+  storage.foldername(name)[1] = auth.uid()::text
+);
+
+-- Users can delete their own files
+create policy "Users can delete own track-files" on storage.objects 
+for delete with check (
+  bucket_id = 'track-files'::uuid and 
+  auth.role() = 'authenticated' and 
+  storage.foldername(name)[1] = auth.uid()::text
+);
+
+-- Public access to track metadata (excluding raw files)
+create policy "Public access to track-metadata" on storage.objects 
+for select with check (
+  bucket_id in ('track-metadata', 'track-waveforms') and 
+  (auth.role() = 'authenticated' or bucket_id = 'album-covers')
+);
+
+-- Public access to album covers (read-only)
+create policy "Public access to album-covers" on storage.objects 
+for select with check (
+  bucket_id = 'album-covers' and 
+  auth.role() = 'authenticated'
+);
+
+-- Public access to user avatars (read-only)
+create policy "Public access to user-avatars" on storage.objects 
+for select with check (
+  bucket_id = 'user-avatars' and 
+  auth.role() = 'authenticated'
+);
+
+-- Anonymous users can view public content
+create policy "Anonymous users can view public content" on storage.objects 
+for select with check (
+  bucket_id in ('album-covers', 'user-avatars', 'track-metadata', 'track-waveforms') and 
+  auth.role() = 'anon'
+);
+
+-- Storage helper functions
+create or replace function storage.get_signed_url(bucket_name text, file_path text, expires_in_seconds int default 3600)
+returns text as $$
+begin
+  return (
+    select 
+      public.sign_url(
+        storage.path(file_path), 
+        expires_in seconds || ' seconds',
+        'download',
+        storage.name || '/' || bucket_name || '/' || storage.path(file_path)
+      )
+    from storage.objects 
+    where storage.bucketid = storage.get_id(bucket_name)
+      and storage.name = bucket_name
+      and storage.path = file_path
+    limit 1
+  );
+end;
+$$ language plpgsql security definer;
+
+create or replace function storage.get_bucket_id(bucket_name text)
+returns uuid as $$
+begin
+  return (select id from storage.buckets where name = bucket_name);
+end;
+$$ language plpgsql security definer;
+
+comment on storage bucket track-files is 'User-uploaded lossless audio files with private access';
+comment on storage bucket album-covers is 'Publicly accessible album artwork with automatic thumbnails';
+comment on storage bucket user-avatars is 'User profile pictures with multiple size transformations';
+comment on storage bucket track-waveforms is 'Pre-computed waveform data for vinyl player visualization';
+comment on storage bucket track-metadata is 'Track metadata and additional information for music discovery';
+comment on function storage.get_signed_url is 'Generate signed URLs for secure file access with expiration';
+comment on function storage.get_bucket_id is 'Helper to get storage bucket UUID by name';
+
+commit;

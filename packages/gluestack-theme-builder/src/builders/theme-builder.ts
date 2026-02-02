@@ -161,7 +161,7 @@ export function generateDarkModeTheme(
     const reversed = values.reverse();
 
     keys.forEach((key, index) => {
-      neutral[key] = reversed[index];
+      neutral[key] = reversed[index] || "";
     });
   }
 

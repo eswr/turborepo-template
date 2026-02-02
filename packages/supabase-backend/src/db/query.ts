@@ -71,14 +71,14 @@ export interface DbHelpers {
  */
 export function db(client: SupabaseClient): DbHelpers {
   return {
-    items: client.from("items"),
-    profiles: client.from("profiles"),
-    orgs: client.from("orgs"),
-    messages: client.from("messages"),
-    docs: client.from("docs"),
-    places: client.from("places"),
-    itemComments: client.from("item_comments"),
-    auditLog: client.from("audit_log"),
+    items: client.from("items") as any,
+    profiles: client.from("profiles") as any,
+    orgs: client.from("orgs") as any,
+    messages: client.from("messages") as any,
+    docs: client.from("docs") as any,
+    places: client.from("places") as any,
+    itemComments: client.from("item_comments") as any,
+    auditLog: client.from("audit_log") as any,
     client,
   };
 }

@@ -121,7 +121,7 @@ export function parseFigmaMcpOutput(mcpOutput: string): Partial<FigmaNode> {
   const classMatches = mcpOutput.matchAll(/className="([^"]+)"/g);
   const classes: string[] = [];
   for (const match of classMatches) {
-    classes.push(match[1]);
+    if (match[1]) classes.push(match[1]);
   }
 
   // Parse font families from class names
@@ -130,7 +130,7 @@ export function parseFigmaMcpOutput(mcpOutput: string): Partial<FigmaNode> {
   for (const cls of classes) {
     const fontMatches = cls.matchAll(fontRegex);
     for (const match of fontMatches) {
-      fontFamilies.add(match[1].split(":")[0]);
+      if (match[1]) fontFamilies.add(match[1].split(":")[0] || "");
     }
   }
 
@@ -140,7 +140,7 @@ export function parseFigmaMcpOutput(mcpOutput: string): Partial<FigmaNode> {
   for (const cls of classes) {
     const colorMatches = cls.matchAll(colorRegex);
     for (const match of colorMatches) {
-      colors.push(match[1] || match[2]);
+      colors.push(match[1] || match[2] || "");
     }
   }
 

@@ -67,7 +67,7 @@ export function parseLayerName(name: string): {
     state?: string;
     size?: string;
   } = {
-    baseName: parts[0],
+    baseName: parts[0] || "",
   };
 
   // Common variant patterns
@@ -105,7 +105,7 @@ export function parseLayerName(name: string): {
   ];
 
   for (let i = 1; i < parts.length; i++) {
-    const part = parts[i].toLowerCase();
+    const part = parts[i]?.toLowerCase() || "";
 
     if (variantPatterns.includes(part)) {
       result.variant = part;

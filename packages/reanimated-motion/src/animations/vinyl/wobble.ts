@@ -31,7 +31,11 @@ export interface WobbleReturn {
   wobbleY: { value: number };
   /** Animated style with wobble transforms */
   animatedStyle: {
-    transform: { rotateX: string }[] | { rotateY: string }[];
+    transform: (
+      | { rotateX: string }
+      | { rotateY: string }
+      | { perspective: number }
+    )[];
   };
   /** Start wobble */
   start: () => void;

@@ -187,19 +187,19 @@ export function categorizeTypography(
     const name = token.name.toLowerCase();
 
     if (name.includes("heading") || name.match(/^h[1-6]$/i)) {
-      categories.heading.push(token);
+      categories.heading?.push(token);
     } else if (name.includes("body") || name.includes("paragraph")) {
-      categories.body.push(token);
+      categories.body?.push(token);
     } else if (
       name.includes("label") ||
       name.includes("caption") ||
       name.includes("overline")
     ) {
-      categories.label.push(token);
+      categories.label?.push(token);
     } else if (name.includes("display") || name.includes("hero")) {
-      categories.display.push(token);
+      categories.display?.push(token);
     } else {
-      categories.other.push(token);
+      categories.other?.push(token);
     }
   }
 

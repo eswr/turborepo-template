@@ -23,7 +23,10 @@ export const AuthScreen: React.FC = () => {
           password,
         }),
         new Promise<{ data: any; error: any }>((_, reject) =>
-          setTimeout(() => reject(new Error("Sign-in timed out after 10s")), 10000)
+          setTimeout(
+            () => reject(new Error("Sign-in timed out after 10s")),
+            10000,
+          ),
         ),
       ]);
 

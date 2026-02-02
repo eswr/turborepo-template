@@ -97,7 +97,7 @@ export async function paginate<T extends TableName>(
   const totalPages = total ? Math.ceil(total / pageSize) : undefined;
 
   return {
-    data: (data ?? []) as Tables[T]["Row"][],
+    data: (data ?? []) as unknown as Tables[T]["Row"][],
     page,
     pageSize,
     total,
@@ -131,7 +131,7 @@ export async function findById<T extends TableName>(
   const { data, error } = await client
     .from(table)
     .select("*")
-    .eq("id", id)
+    .eq("id" as any, id)
     .single();
 
   if (error) {
@@ -140,7 +140,7 @@ export async function findById<T extends TableName>(
     throw error;
   }
 
-  return data as Tables[T]["Row"];
+  return data as unknown as Tables[T]["Row"];
 }
 
 /**
@@ -167,7 +167,7 @@ export async function findOne<T extends TableName>(
   let query = client.from(table).select("*");
 
   for (const [key, value] of Object.entries(filters)) {
-    query = query.eq(key, value as unknown);
+    query = query.eq(key as string, value as any);
   }
 
   const { data, error } = await query.limit(1).single();
@@ -177,7 +177,7 @@ export async function findOne<T extends TableName>(
     throw error;
   }
 
-  return data as Tables[T]["Row"];
+  return data as unknown as Tables[T]["Row"];
 }
 
 /**
@@ -204,7 +204,7 @@ export async function exists<T extends TableName>(
   let query = client.from(table).select("id", { count: "exact", head: true });
 
   for (const [key, value] of Object.entries(filters)) {
-    query = query.eq(key, value as unknown);
+    query = query.eq(key as string, value as any);
   }
 
   const { count, error } = await query;
@@ -239,7 +239,7 @@ export async function count<T extends TableName>(
 
   if (filters) {
     for (const [key, value] of Object.entries(filters)) {
-      query = query.eq(key, value as unknown);
+      query = query.eq(key as string, value as any);
     }
   }
 
@@ -270,7 +270,7 @@ export async function upsert<T extends TableName>(
 ): Promise<Tables[T]["Row"]> {
   const { data: result, error } = await client
     .from(table)
-    .upsert(data as unknown, {
+    .upsert(data as any, {
       onConflict: options?.onConflict,
       ignoreDuplicates: options?.ignoreDuplicates,
     })
@@ -279,5 +279,5 @@ export async function upsert<T extends TableName>(
 
   if (error) throw error;
 
-  return result as Tables[T]["Row"];
+  return result as unknown as Tables[T]["Row"];
 }

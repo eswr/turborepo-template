@@ -224,7 +224,7 @@ create table if not exists public.listening_parties (
   participant_count int not null default 1,
   is_public boolean not null default false,
   scheduled_for timestamptz,
-  current_timestamp timestamptz not null default now(),
+  current_track_timestamp timestamptz not null default now(),
   vinyl_config jsonb not null default '{}'::jsonb,
   neon_effects jsonb not null default '{}'::jsonb,
   test_run_id text not null,
@@ -291,8 +291,7 @@ create table if not exists public.player_sessions (
   device_info jsonb not null default '{}'::jsonb,
   last_activity timestamptz not null default now(),
   test_run_id text not null,
-  unique (user_id, party_id),
-  unique (user_id) where party_id is null
+  unique (user_id, party_id)
 );
 create index if not exists player_sessions_user_id_idx on public.player_sessions(user_id);
 create index if not exists player_sessions_track_id_idx on public.player_sessions(track_id);
@@ -416,5 +415,10 @@ create table if not exists public.music_search (
 create index if not exists music_search_org_id_idx on public.music_search(org_id);
 create index if not exists music_search_type_idx on public.music_search(search_type);
 create index if not exists music_search_vector_idx on public.music_search using gin (search_vector);
+
+-- Add partial unique constraint for solo sessions
+create unique index if not exists player_sessions_solo_user_idx 
+on public.player_sessions(user_id) 
+where party_id is null;
 
 commit;

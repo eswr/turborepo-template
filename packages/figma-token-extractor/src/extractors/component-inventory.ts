@@ -96,7 +96,7 @@ export function extractComponentInventory(
       : undefined;
 
     return {
-      name: node.name.split("/")[0], // Base component name
+      name: node.name.split("/")[0] || "", // Base component name
       nodeId: node.id,
       type: node.type,
       variants,

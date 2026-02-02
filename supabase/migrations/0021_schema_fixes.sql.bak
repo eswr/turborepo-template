@@ -1,0 +1,21 @@
+-- Schema fixes to handle migration conflicts
+-- Updates existing tables to support new music features
+
+begin;
+
+-- Add missing columns to existing tables if they don't exist
+alter table public.artists add column if not exists created_by uuid references auth.users(id) on delete cascade default auth.uid();
+alter table public.albums add column if not exists created_by uuid references auth.users(id) on delete cascade default auth.uid();
+alter table public.tracks add column if not exists created_by uuid references auth.users(id) on delete cascade default auth.uid();
+
+-- Add missing indexes for performance optimization
+create index if not exists idx_artists_verified on public.artists using btree(verified);
+create index if not exists idx_artists_created_at on public.artists using btree(created_at desc);
+
+-- Fix column types and constraints for new tables
+alter table public.artists alter column followers_count set default 0;
+alter table public.artists alter column followers_count set not null;
+
+comment on column public.artists.created_by is 'User who created this artist profile';
+
+commit;

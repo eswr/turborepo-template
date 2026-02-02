@@ -53,7 +53,7 @@ export const typographyScaleRule: LintRule = {
 
     while ((match = fontSizeRegex.exec(content)) !== null) {
       const fullMatch = match[0];
-      const value = parseFloat(match[1]);
+      const value = parseFloat(match[1] || "0");
 
       // Skip if it's in a comment
       const lineStart = content.lastIndexOf("\n", match.index) + 1;
@@ -95,7 +95,7 @@ export const typographyScaleRule: LintRule = {
 
       // Check if value is valid
       const validWeights = tokens.fontWeights.map((w) => String(w));
-      if (!validWeights.includes(value)) {
+      if (value && !validWeights.includes(value)) {
         violations.push({
           rule: "typography-scale",
           severity,

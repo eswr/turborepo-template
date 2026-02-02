@@ -39,9 +39,11 @@ export function getEnv(name: string): string | undefined {
   }
 
   // Deno
-  if (typeof Deno !== "undefined") {
+  if (typeof globalThis !== "undefined" && (globalThis as any).Deno) {
     return (
-      Deno as unknown as { env: { get(name: string): string | undefined } }
+      (globalThis as any).Deno as unknown as {
+        env: { get(name: string): string | undefined };
+      }
     ).env.get(name);
   }
 
