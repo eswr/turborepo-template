@@ -11,7 +11,7 @@ describe("jsonb", () => {
     await runE2E(
       Effect.gen(function* () {
         yield* loginUserA();
-        yield* navTo("JSONB", e2eIds.jsonbInsert);
+        yield* navTo(e2eIds.navTabJsonb, e2eIds.jsonbInsert);
       }),
     );
   });

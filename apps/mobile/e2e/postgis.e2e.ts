@@ -11,7 +11,7 @@ describe("postgis", () => {
     await runE2E(
       Effect.gen(function* () {
         yield* loginUserA();
-        yield* navTo("Geo", e2eIds.geoSearchButton);
+        yield* navTo(e2eIds.navTabGeo, e2eIds.geoSearchButton);
       }),
     );
   });

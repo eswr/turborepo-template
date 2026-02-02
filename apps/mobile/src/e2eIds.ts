@@ -4,8 +4,15 @@ export const e2eIds = {
   authEmail: "auth.email",
   authPassword: "auth.password",
   authSignIn: "auth.signIn",
+  authError: "auth.error",
   authCurrentUserEmail: "auth.currentUserEmail",
   authCurrentOrgId: "auth.currentOrgId",
+
+  navTabItems: "nav.tab.items",
+  navTabRealtime: "nav.tab.realtime",
+  navTabJsonb: "nav.tab.jsonb",
+  navTabSearch: "nav.tab.search",
+  navTabGeo: "nav.tab.geo",
 
   itemsCreateValid: "items.createValid",
   itemsCreateInvalid: "items.createInvalid",

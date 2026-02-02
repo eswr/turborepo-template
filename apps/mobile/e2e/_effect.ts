@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { by, element, expect, waitFor } from "detox";
+import { by, device, element, expect, waitFor } from "detox";
 
 // Minimal Effect wrappers around common Detox operations.
 // Goal: allow composition + retries/timeouts without ad-hoc awaits sprinkled everywhere.
@@ -34,6 +34,47 @@ export const waitVisibleId = (id: string, timeoutMs = 10_000) =>
       await waitFor(element(by.id(id)))
         .toBeVisible()
         .withTimeout(timeoutMs);
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+  });
+
+// (waitHittableId removed; Detox types in this repo don't expose toBeHittable on waitFor)
+
+export const waitTextId = (id: string, text: string, timeoutMs = 10_000) =>
+  Effect.tryPromise({
+    try: async () => {
+      await waitFor(element(by.id(id)))
+        .toHaveText(text)
+        .withTimeout(timeoutMs);
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+  });
+
+export const getTextId = (id: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      try {
+        const attrs = await element(by.id(id)).getAttributes();
+        // Detox returns different shapes per platform.
+        const text = (attrs as any).text ?? (attrs as any).label ?? "";
+        return typeof text === "string" ? text : String(text ?? "");
+      } catch {
+        // If the element doesn't exist (or attributes can't be read), treat as empty.
+        // This is useful for optional error surfaces in flows.
+        return "";
+      }
+    },
+    catch: (e) => (e instanceof Error ? e : new Error(String(e))),
+  });
+
+export const dismissKeyboard = () =>
+  Effect.tryPromise({
+    try: async () => {
+      // No-op if no keyboard.
+      const d = device as any;
+      if (typeof d.dismissKeyboard === "function") {
+        await d.dismissKeyboard();
+      }
     },
     catch: (e) => (e instanceof Error ? e : new Error(String(e))),
   });

@@ -2,6 +2,8 @@ import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { Pressable } from "react-native";
+import { e2eIds } from "../e2eIds";
 
 import { AuthScreen } from "../screens/AuthScreen";
 import { ItemsScreen } from "../screens/ItemsScreen";
@@ -27,14 +29,41 @@ export type TabsParamList = {
 
 const Tabs = createBottomTabNavigator<TabsParamList>();
 
+const tabButton = (testID: string) => {
+  // Detox needs stable selectors for tabs. React Navigation's tabBarButton gives us a
+  // button component contract, but the ref typing doesn't always match Pressable's
+  // typing cleanly across RN versions, so we cast.
+  return (props: unknown) => <Pressable {...(props as any)} testID={testID} />;
+};
+
 const MainTabs = () => {
   return (
     <Tabs.Navigator>
-      <Tabs.Screen name="Items" component={ItemsScreen} />
-      <Tabs.Screen name="Realtime" component={RealtimeScreen} />
-      <Tabs.Screen name="JSONB" component={JsonbScreen} />
-      <Tabs.Screen name="Search" component={SearchScreen} />
-      <Tabs.Screen name="Geo" component={GeoScreen} />
+      <Tabs.Screen
+        name="Items"
+        component={ItemsScreen}
+        options={{ tabBarButton: tabButton(e2eIds.navTabItems) }}
+      />
+      <Tabs.Screen
+        name="Realtime"
+        component={RealtimeScreen}
+        options={{ tabBarButton: tabButton(e2eIds.navTabRealtime) }}
+      />
+      <Tabs.Screen
+        name="JSONB"
+        component={JsonbScreen}
+        options={{ tabBarButton: tabButton(e2eIds.navTabJsonb) }}
+      />
+      <Tabs.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{ tabBarButton: tabButton(e2eIds.navTabSearch) }}
+      />
+      <Tabs.Screen
+        name="Geo"
+        component={GeoScreen}
+        options={{ tabBarButton: tabButton(e2eIds.navTabGeo) }}
+      />
     </Tabs.Navigator>
   );
 };

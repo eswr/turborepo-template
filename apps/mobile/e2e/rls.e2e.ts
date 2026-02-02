@@ -15,7 +15,7 @@ describe("rls", () => {
     await runE2E(
       Effect.gen(function* () {
         // Ensure we have loaded items UI before asserting absence.
-        yield* navTo("Items", e2eIds.itemsRefresh);
+        yield* navTo(e2eIds.navTabItems, e2eIds.itemsRefresh);
         yield* tapId(e2eIds.itemsRefresh);
 
         // Seed inserts orgB-only marker item title; userA should never see it.

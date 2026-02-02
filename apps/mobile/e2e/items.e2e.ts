@@ -16,7 +16,7 @@ describe("items", () => {
     await runE2E(
       Effect.gen(function* () {
         yield* loginUserA();
-        yield* navTo("Items", e2eIds.itemsCreateValid);
+        yield* navTo(e2eIds.navTabItems, e2eIds.itemsCreateValid);
       }),
     );
   });

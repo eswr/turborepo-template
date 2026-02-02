@@ -7,6 +7,7 @@ import {
   expectTextId,
   expectVisibleId,
   tapId,
+  waitTextId,
   waitVisibleId,
 } from "./_effect";
 import { loginUserA, navTo } from "./_flows";
@@ -17,7 +18,7 @@ describe("realtime", () => {
     await runE2E(
       Effect.gen(function* () {
         yield* loginUserA();
-        yield* navTo("Realtime", e2eIds.realtimeSubscribe);
+        yield* navTo(e2eIds.navTabRealtime, e2eIds.realtimeSubscribe);
       }),
     );
   });
@@ -31,8 +32,12 @@ describe("realtime", () => {
         // give realtime some time to deliver
         yield* waitVisibleId(e2eIds.realtimeLastMessage, 30_000);
         // last should have changed from empty and match what we sent
-        yield* expectNotTextId(e2eIds.realtimeLastBody, "");
         yield* expectNotTextId(e2eIds.realtimeLastSentBody, "");
+        yield* waitTextId(
+          e2eIds.realtimeLastBodyMatchesLastSent,
+          "yes",
+          30_000,
+        );
         yield* expectTextId(e2eIds.realtimeLastBodyMatchesLastSent, "yes");
       }),
     );

@@ -20,8 +20,8 @@ export const EffectRuntimeProvider: React.FC<React.PropsWithChildren> = ({
     () =>
       createClient<Database>(cfg.url, cfg.anonKey, {
         auth: {
-          persistSession: true,
-          storage: AsyncStorage,
+          persistSession: false,
+          autoRefreshToken: false,
           detectSessionInUrl: false,
         },
       }),

@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "mobile:build:ios:detox": "detox build -c ios.sim.debug",
     "mobile:build:android:detox": "detox build -c android.emu.debug",
-    "e2e:ios": "detox test -c ios.sim.debug",
+    "e2e:ios": "detox build -c ios.sim.debug && detox test -c ios.sim.debug",
+    "e2e:ios:failed": "detox build -c ios.sim.debug && detox test -c ios.sim.debug --failed",
     "e2e:android": "detox test -c android.emu.debug"
   },
   "dependencies": {
@@ -36,8 +37,10 @@
     "@types/jest": "^29.5.12",
     "@types/react": "~19.1.0",
     "detox": "^20.27.0",
+    "dotenv": "^17.2.3",
     "eslint": "^9.25.0",
     "jest": "^29.7.0",
+    "jest-environment-node": "^29.7.0",
     "ts-jest": "^29.2.5",
     "typescript": "~5.9.2"
   }

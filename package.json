@@ -20,8 +20,8 @@
     "backend:all": "bun run supabase:start && bun run db:migrate && bun run types:gen && bun run seed && bun run test",
     "report:pretty": "cd apps/harness && bun run report:pretty",
     "verify": "./scripts/verify.sh",
-    "e2e:ios": "turbo run e2e:ios --ui=stream",
-    "e2e:android": "turbo run e2e:android --ui=stream",
+    "e2e:ios": "bun run seed && turbo run e2e:ios --ui=stream",
+    "e2e:android": "bun run seed && turbo run e2e:android --ui=stream",
     "all": "bun run supabase:start && bun run db:migrate && bun run types:gen && bun run seed && bun run test && bun run mobile:build:ios:detox && bun run e2e:ios && bun run mobile:build:android:detox && bun run e2e:android",
     "mobile:build:ios:detox": "turbo run mobile:build:ios:detox --ui=stream",
     "mobile:build:android:detox": "turbo run mobile:build:android:detox --ui=stream"

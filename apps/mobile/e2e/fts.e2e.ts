@@ -11,7 +11,7 @@ describe("fts", () => {
     await runE2E(
       Effect.gen(function* () {
         yield* loginUserA();
-        yield* navTo("Search", e2eIds.ftsQueryInput);
+        yield* navTo(e2eIds.navTabSearch, e2eIds.ftsQueryInput);
       }),
     );
   });
