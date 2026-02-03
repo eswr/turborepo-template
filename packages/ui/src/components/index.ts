@@ -18,6 +18,19 @@ export {
 } from "./Typography";
 
 export { Text, type TextProps } from "./Text";
+export { PillButton, type PillButtonProps } from "./PillButton";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+} from "./SegmentedControl";
+export { OutlineInput, type OutlineInputProps } from "./OutlineInput";
+export {
+  OnboardingHeader,
+  type OnboardingHeaderProps,
+} from "./OnboardingHeader";
+export { ProgressDots, type ProgressDotsProps } from "./ProgressDots";
+export { MusicCard, type MusicCardProps } from "./MusicCard";
+export { InviteOptionRow, type InviteOptionRowProps } from "./InviteOptionRow";
 export {
   Button,
   ButtonText as ButtonLabel,
@@ -32,3 +45,9 @@ export {
   type HStackProps,
   type VStackProps,
 } from "./Stack";
+
+export {
+  BottomMenu,
+  type BottomMenuProps,
+  type BottomMenuItem,
+} from "./BottomMenu";

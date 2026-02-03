@@ -41,22 +41,48 @@ export {
   Overline,
   Display,
   Text,
+  PillButton,
+  SegmentedControl,
+  OutlineInput,
+  OnboardingHeader,
+  ProgressDots,
+  MusicCard,
+  InviteOptionRow,
   Button,
   ButtonLabel,
   Stack,
   HStack,
   VStack,
+  BottomMenu,
 } from "./components";
 
 export type {
   TypographyProps,
   TextProps,
+  PillButtonProps,
+  SegmentedControlProps,
+  OutlineInputProps,
+  OnboardingHeaderProps,
+  ProgressDotsProps,
+  MusicCardProps,
+  InviteOptionRowProps,
   ButtonProps,
   ButtonLabelProps,
   StackProps,
   HStackProps,
   VStackProps,
+  BottomMenuProps,
+  BottomMenuItem,
 } from "./components";
+
+// Icons
+export {
+  HomeIcon,
+  DiscoverIcon,
+  EventsIcon,
+  ProfileIcon,
+  PlusIcon,
+} from "./icons";
 
 // Version
 export const version = "1.0.0";
