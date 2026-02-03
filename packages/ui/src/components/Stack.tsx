@@ -1,16 +1,11 @@
 import React from "react";
-import {
-  HStack as GluestackHStack,
-  VStack as GluestackVStack,
-  Stack as GluestackStack,
-  type HStackProps as GluestackHStackProps,
-  type VStackProps as GluestackVStackProps,
-  type StackProps as GluestackStackProps,
-} from "@gluestack-ui/themed";
+import { Box as GluestackBox } from "@gluestack-ui/themed/build/components/Box";
+import { HStack as GluestackHStack } from "@gluestack-ui/themed/build/components/HStack";
+import { VStack as GluestackVStack } from "@gluestack-ui/themed/build/components/VStack";
 
-export type HStackProps = GluestackHStackProps;
-export type VStackProps = GluestackVStackProps;
-export type StackProps = GluestackStackProps;
+export type HStackProps = React.ComponentProps<typeof GluestackHStack>;
+export type VStackProps = React.ComponentProps<typeof GluestackVStack>;
+export type StackProps = React.ComponentProps<typeof GluestackBox>;
 
 export const HStack = React.forwardRef<
   React.ElementRef<typeof GluestackHStack>,
@@ -31,10 +26,10 @@ export const VStack = React.forwardRef<
 VStack.displayName = "VStack";
 
 export const Stack = React.forwardRef<
-  React.ElementRef<typeof GluestackStack>,
+  React.ElementRef<typeof GluestackBox>,
   StackProps
 >((props, ref) => {
-  return <GluestackStack ref={ref} {...props} />;
+  return <GluestackBox ref={ref} {...props} />;
 });
 
 Stack.displayName = "Stack";

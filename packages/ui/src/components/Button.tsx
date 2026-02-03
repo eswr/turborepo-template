@@ -4,7 +4,7 @@ import {
   ButtonText as GluestackButtonText,
   type ButtonProps as GluestackButtonProps,
   type ButtonTextProps as GluestackButtonTextProps,
-} from "@gluestack-ui/themed";
+} from "@gluestack-ui/themed/build/components/Button";
 
 export type ButtonProps = GluestackButtonProps;
 export type ButtonTextProps = GluestackButtonTextProps;

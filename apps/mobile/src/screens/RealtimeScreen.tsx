@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Button } from "react-native";
+import { View, Text } from "react-native";
+import { Button, ButtonLabel } from "@jukebox/ui";
 import { useRuntime } from "../effect/runtime";
 import { e2eIds } from "../e2eIds";
 
@@ -51,17 +52,13 @@ export const RealtimeScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 16, gap: 12 }}>
-      <Button
-        testID={e2eIds.realtimeSubscribe}
-        title="Subscribe"
-        onPress={subscribe}
-      />
+      <Button testID={e2eIds.realtimeSubscribe} onPress={subscribe}>
+        <ButtonLabel>Subscribe</ButtonLabel>
+      </Button>
       {subscribed && <Text testID={e2eIds.realtimeSubscribed}>subscribed</Text>}
-      <Button
-        testID={e2eIds.realtimeSend}
-        title="Send message"
-        onPress={send}
-      />
+      <Button testID={e2eIds.realtimeSend} onPress={send}>
+        <ButtonLabel>Send message</ButtonLabel>
+      </Button>
       <Text testID={e2eIds.realtimeLastMessage}>last: {last}</Text>
       <Text testID={e2eIds.realtimeLastBody}>{last}</Text>
       <Text testID={e2eIds.realtimeLastSentBody}>{lastSent}</Text>

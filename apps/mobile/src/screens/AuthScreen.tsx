@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Button } from "react-native";
+import { View, Text, TextInput } from "react-native";
+import { Button, ButtonLabel } from "@jukebox/ui";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useRuntime } from "../effect/runtime";
@@ -68,7 +69,9 @@ export const AuthScreen: React.FC = () => {
         onChangeText={setPassword}
       />
 
-      <Button testID={e2eIds.authSignIn} title="Sign in" onPress={signIn} />
+      <Button testID={e2eIds.authSignIn} onPress={signIn}>
+        <ButtonLabel>Sign in</ButtonLabel>
+      </Button>
 
       {err ? (
         <Text testID={e2eIds.authError} style={{ color: "red" }}>

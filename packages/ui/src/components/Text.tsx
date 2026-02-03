@@ -2,7 +2,7 @@ import React from "react";
 import {
   Text as GluestackText,
   type TextProps as GluestackTextProps,
-} from "@gluestack-ui/themed";
+} from "@gluestack-ui/themed/build/components/Text";
 
 export type TextProps = GluestackTextProps;
 

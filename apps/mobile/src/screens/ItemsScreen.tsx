@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, Button } from "react-native";
+import { View, Text } from "react-native";
+import { Button, ButtonLabel } from "@jukebox/ui";
 import { useRuntime } from "../effect/runtime";
 import { e2eIds } from "../e2eIds";
 
@@ -68,17 +69,15 @@ export const ItemsScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 16, gap: 12 }}>
-      <Button
-        testID={e2eIds.itemsCreateValid}
-        title="Create valid"
-        onPress={createValid}
-      />
-      <Button
-        testID={e2eIds.itemsCreateInvalid}
-        title="Create invalid (qty=0)"
-        onPress={createInvalid}
-      />
-      <Button testID={e2eIds.itemsRefresh} title="Refresh" onPress={refresh} />
+      <Button testID={e2eIds.itemsCreateValid} onPress={createValid}>
+        <ButtonLabel>Create valid</ButtonLabel>
+      </Button>
+      <Button testID={e2eIds.itemsCreateInvalid} onPress={createInvalid}>
+        <ButtonLabel>Create invalid (qty=0)</ButtonLabel>
+      </Button>
+      <Button testID={e2eIds.itemsRefresh} onPress={refresh}>
+        <ButtonLabel>Refresh</ButtonLabel>
+      </Button>
 
       {err ? (
         <Text testID={e2eIds.itemsError} style={{ color: "red" }}>

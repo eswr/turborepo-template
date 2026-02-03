@@ -194,6 +194,7 @@
         "expo": "^54.0.0",
         "react": "^18.0.0 || ^19.0.0",
         "react-native": "^0.70.0 || ^0.80.0",
+        "react-native-safe-area-context": "^5.0.0",
       },
     },
   },

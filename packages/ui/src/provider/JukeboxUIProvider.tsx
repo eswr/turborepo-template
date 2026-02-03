@@ -1,5 +1,5 @@
 import React from "react";
-import { GluestackUIProvider } from "@gluestack-ui/themed";
+import { GluestackUIProvider } from "@gluestack-ui/themed/build/components/Provider";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { gluestackConfig } from "../gluestack/config";
 
