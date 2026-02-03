@@ -17,4 +17,18 @@ export {
   type TypographyProps,
 } from "./Typography";
 
-// Additional component exports will be added here as the design system grows
+export { Text, type TextProps } from "./Text";
+export {
+  Button,
+  ButtonText as ButtonLabel,
+  type ButtonProps,
+  type ButtonTextProps as ButtonLabelProps,
+} from "./Button";
+export {
+  Stack,
+  HStack,
+  VStack,
+  type StackProps,
+  type HStackProps,
+  type VStackProps,
+} from "./Stack";
