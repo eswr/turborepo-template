@@ -11,9 +11,29 @@ import { RealtimeScreen } from "../screens/RealtimeScreen";
 import { JsonbScreen } from "../screens/JsonbScreen";
 import { SearchScreen } from "../screens/SearchScreen";
 import { GeoScreen } from "../screens/GeoScreen";
+import { OnboardingChooseUsernameScreen } from "../screens/onboarding/OnboardingChooseUsernameScreen";
+import { OnboardingSyncContactsScreen } from "../screens/onboarding/OnboardingSyncContactsScreen";
+import { OnboardingNotificationsScreen } from "../screens/onboarding/OnboardingNotificationsScreen";
+import { OnboardingCompleteProfileScreen } from "../screens/onboarding/OnboardingCompleteProfileScreen";
+import { OnboardingListenScreen } from "../screens/onboarding/OnboardingListenScreen";
+import { OnboardingBuildJukeboxScreen } from "../screens/onboarding/OnboardingBuildJukeboxScreen";
+import { OnboardingBuildJukeboxListScreen } from "../screens/onboarding/OnboardingBuildJukeboxListScreen";
+import { OnboardingShareScreen } from "../screens/onboarding/OnboardingShareScreen";
+import { OnboardingViewJukeboxScreen } from "../screens/onboarding/OnboardingViewJukeboxScreen";
+import { OnboardingJukeboxHomeScreen } from "../screens/onboarding/OnboardingJukeboxHomeScreen";
 
 export type RootStackParamList = {
   Auth: undefined;
+  OnboardingChooseUsername: undefined;
+  OnboardingSyncContacts: undefined;
+  OnboardingNotifications: undefined;
+  OnboardingCompleteProfile: undefined;
+  OnboardingListen: undefined;
+  OnboardingBuildJukebox: undefined;
+  OnboardingBuildJukeboxList: undefined;
+  OnboardingShare: undefined;
+  OnboardingViewJukebox: undefined;
+  OnboardingJukeboxHome: undefined;
   Main: undefined;
 };
 
@@ -82,7 +102,57 @@ export const AppNav: React.FC = () => {
   return (
     <NavigationContainer>
       <RootStack.Navigator>
-        <RootStack.Screen name="Auth" component={AuthScreen} />
+        <RootStack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
+        <RootStack.Screen
+          name="OnboardingChooseUsername"
+          component={OnboardingChooseUsernameScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingSyncContacts"
+          component={OnboardingSyncContactsScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingNotifications"
+          component={OnboardingNotificationsScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingCompleteProfile"
+          component={OnboardingCompleteProfileScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingListen"
+          component={OnboardingListenScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingBuildJukebox"
+          component={OnboardingBuildJukeboxScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingBuildJukeboxList"
+          component={OnboardingBuildJukeboxListScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingShare"
+          component={OnboardingShareScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingViewJukebox"
+          component={OnboardingViewJukeboxScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="OnboardingJukeboxHome"
+          component={OnboardingJukeboxHomeScreen}
+          options={{ headerShown: false }}
+        />
         <RootStack.Screen
           name="Main"
           component={MainTabs}

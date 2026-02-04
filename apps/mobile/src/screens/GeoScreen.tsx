@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, Button } from "react-native";
+import { View, Text } from "react-native";
+import { Button, ButtonLabel } from "@jukebox/ui";
 import { useRuntime } from "../effect/runtime";
 import { e2eIds } from "../e2eIds";
 
@@ -25,11 +26,9 @@ export const GeoScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 16, gap: 12 }}>
-      <Button
-        testID={e2eIds.geoSearchButton}
-        title="Radius search"
-        onPress={search}
-      />
+      <Button testID={e2eIds.geoSearchButton} onPress={search}>
+        <ButtonLabel>Radius search</ButtonLabel>
+      </Button>
       {err ? <Text style={{ color: "red" }}>{err}</Text> : null}
       <Text testID={e2eIds.geoHasPlaceFar}>
         {names.includes("PlaceFar") ? "yes" : "no"}

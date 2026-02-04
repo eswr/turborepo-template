@@ -17,6 +17,13 @@ export type {
   ShadowTokens,
 } from "./tokens";
 
+// Gluestack
+export { gluestackConfig, type GluestackConfig } from "./gluestack";
+
+// Provider
+export { JukeboxUIProvider } from "./provider/JukeboxUIProvider";
+export type { JukeboxUIProviderProps } from "./provider/JukeboxUIProvider";
+
 // Components
 export {
   Typography,
@@ -31,12 +38,51 @@ export {
   BodySmall,
   Caption,
   Label,
-  ButtonText,
   Overline,
   Display,
+  Text,
+  PillButton,
+  SegmentedControl,
+  OutlineInput,
+  OnboardingHeader,
+  ProgressDots,
+  MusicCard,
+  InviteOptionRow,
+  Button,
+  ButtonLabel,
+  Stack,
+  HStack,
+  VStack,
+  BottomMenu,
 } from "./components";
 
-export type { TypographyProps } from "./components";
+export type {
+  TypographyProps,
+  TextProps,
+  PillButtonProps,
+  SegmentedControlProps,
+  OutlineInputProps,
+  OnboardingHeaderProps,
+  ProgressDotsProps,
+  MusicCardProps,
+  InviteOptionRowProps,
+  ButtonProps,
+  ButtonLabelProps,
+  StackProps,
+  HStackProps,
+  VStackProps,
+  BottomMenuProps,
+  BottomMenuItem,
+} from "./components";
+
+// Icons
+export {
+  HomeIcon,
+  DiscoverIcon,
+  EventsIcon,
+  ProfileIcon,
+  PlusIcon,
+} from "./icons";
 
 // Version
 export const version = "1.0.0";

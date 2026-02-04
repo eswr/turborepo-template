@@ -81,9 +81,9 @@ export const colors = {
 
   // Background Colors
   background: {
-    primary: "#000000",
-    secondary: "#111111",
-    tertiary: "#1A1A1A",
+    primary: "#131313",
+    secondary: "#28273A",
+    tertiary: "#0A0F14",
     modal: "#222222",
     card: "#1C1C1E",
     elevated: "#2C2C2E",
@@ -92,9 +92,9 @@ export const colors = {
   // Text Colors
   text: {
     primary: "#FFFFFF",
-    secondary: "#A0A0A0",
-    tertiary: "#6B6B6B",
-    inverse: "#000000",
+    secondary: "#7A7E82",
+    tertiary: "#6A6A6A",
+    inverse: "#131313",
     accent: "#FF2567",
     muted: "#8E8E93",
   },
