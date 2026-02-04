@@ -1,4 +1,4 @@
-project_id = "supabase_feature_tests"
+project_id = "supabase_feature_tests_local"
 
 [api]
 port = 54321

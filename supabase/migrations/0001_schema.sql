@@ -1,5 +1,12 @@
 begin;
 
+do $$
+begin
+  if to_regclass('supabase_migrations.schema_migrations') is not null then
+    delete from supabase_migrations.schema_migrations where version = '0001';
+  end if;
+end $$;
+
 create extension if not exists pgcrypto;
 create extension if not exists citext;
 create extension if not exists postgis;

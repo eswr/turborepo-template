@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0022';
+   end if;
+end $$;
+ 
 -- Database migration order for Jukebox music streaming
 -- Run these in sequence to implement the complete backend
 
@@ -83,8 +90,8 @@ select jsonb_build_object(
   ),
   'rls_policies_enabled', (
     select count(*) 
-    from information_schema.table_policies 
-    where table_schema = 'public'
+    from pg_policies
+    where schemaname = 'public'
   ),
   'indexes_created', (
     select count(*) 

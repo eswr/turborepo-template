@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0019';
+   end if;
+end $$;
+ 
 -- Real-time configurations for music streaming
 -- WebSocket channels, subscriptions, and live updates
 
@@ -344,7 +351,7 @@ select
   a.name as artist_name,
   lp.participant_count,
   lp.is_public,
-  lp.current_timestamp,
+  lp.current_track_timestamp,
   json_agg(
     json_build_object(
       'user_id', lpp.user_id,
@@ -360,7 +367,7 @@ left join public.artists a on t.artist_id = a.id
 left join public.listening_party_participants lpp on lp.id = lpp.party_id
 left join public.profiles p2 on lpp.user_id = p2.user_id
 where lp.status = 'active'
-group by lp.id, lp.name, lp.host_id, p.display_name, lp.current_track_id, t.title, a.name, lp.participant_count, lp.is_public, lp.current_timestamp;
+group by lp.id, lp.name, lp.host_id, p.display_name, lp.current_track_id, t.title, a.name, lp.participant_count, lp.is_public, lp.current_track_timestamp;
 
 -- Real-time view for user activity feed
 create or replace view public.user_activity_feed as

@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0009';
+   end if;
+end $$;
+ 
 begin;
 
 -- Make RPC usable when test_run_id is NOT NULL (our schema) by accepting it explicitly.

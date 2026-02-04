@@ -1,6 +1,19 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0006';
+   end if;
+end $$;
+ 
 begin;
 
-create extension if not exists postgis;
+do $$
+begin
+  begin
+    create extension if not exists postgis;
+  exception when insufficient_privilege then null;
+  end;
+end $$;
 
 -- GiST index for radius search
 create index if not exists places_geog_gist_idx on public.places using gist (geog);

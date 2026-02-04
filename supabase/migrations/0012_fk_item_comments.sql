@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0012';
+   end if;
+end $$;
+ 
 begin;
 
 -- Add an explicit FK target table for constraint testing
@@ -16,6 +23,9 @@ on public.item_comments(org_id, created_at desc);
 
 -- RLS: same org scoping
 alter table public.item_comments enable row level security;
+
+drop policy if exists item_comments_select_member on public.item_comments;
+drop policy if exists item_comments_insert_member on public.item_comments;
 
 create policy item_comments_select_member on public.item_comments
 for select to authenticated

@@ -1,5 +1,12 @@
 begin;
 
+do $$
+begin
+  if to_regclass('supabase_migrations.schema_migrations') is not null then
+    delete from supabase_migrations.schema_migrations where version = '0002';
+  end if;
+end $$;
+
 create schema if not exists app;
 
 -- helpers: current org + role derived from profiles (RLS on profiles must allow self read)
@@ -46,6 +53,27 @@ alter table public.messages enable row level security;
 alter table public.audit_log enable row level security;
 alter table public.docs enable row level security;
 alter table public.places enable row level security;
+
+drop policy if exists orgs_select_member on public.orgs;
+drop policy if exists profiles_select_self on public.profiles;
+drop policy if exists profiles_select_org_admin on public.profiles;
+drop policy if exists profiles_insert_org_admin on public.profiles;
+drop policy if exists profiles_update_org_admin on public.profiles;
+drop policy if exists profiles_delete_org_admin on public.profiles;
+drop policy if exists items_select_member on public.items;
+drop policy if exists items_insert_member on public.items;
+drop policy if exists items_update_member on public.items;
+drop policy if exists items_delete_admin on public.items;
+drop policy if exists messages_select_member on public.messages;
+drop policy if exists messages_insert_member on public.messages;
+drop policy if exists audit_select_member on public.audit_log;
+drop policy if exists audit_insert_admin on public.audit_log;
+drop policy if exists docs_select_member on public.docs;
+drop policy if exists docs_insert_member on public.docs;
+drop policy if exists docs_update_member on public.docs;
+drop policy if exists docs_delete_admin on public.docs;
+drop policy if exists places_select_member on public.places;
+drop policy if exists places_insert_member on public.places;
 
 -- Orgs: members can select their org
 create policy orgs_select_member on public.orgs

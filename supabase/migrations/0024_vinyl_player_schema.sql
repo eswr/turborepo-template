@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0024';
+   end if;
+end $$;
+ 
 -- Vinyl player and neon effects schema for Jukebox
 -- Manages vinyl rotation, scratching, and cyberpunk visual effects
 
@@ -73,12 +80,13 @@ create or replace view public.active_vinyl_sessions as
 select 
   vps.*,
   t.title as track_title,
-  t.duration_seconds,
+  t.duration_ms,
   t.bpm,
   a.name as artist_name
 from public.vinyl_player_sessions vps
 join public.tracks t on vps.track_id = t.id
-join public.artists a on t.album_id = a.id
+join public.albums al on t.album_id = al.id
+join public.artists a on al.artist_id = a.id
 where vps.is_playing = true
 order by vps.updated_at desc;
 

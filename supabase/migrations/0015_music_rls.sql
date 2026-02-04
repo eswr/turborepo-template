@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0015';
+   end if;
+end $$;
+ 
 -- RLS policies for music streaming features
 -- Extends existing policies for new music tables
 
