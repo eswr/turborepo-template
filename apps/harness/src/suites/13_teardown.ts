@@ -4,7 +4,7 @@ import { SupabaseAdmin } from "../services/Supabase";
 import { service } from "../services/service";
 import { readSeedContext } from "./_seedContext";
 import type { SuiteResult } from "../types";
-import { testCase } from "./_util";
+import { skipCase, testCase } from "./_util";
 
 const isOffline = (e: unknown) => {
   const msg = e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e);
@@ -32,6 +32,7 @@ const tryP = <T>(fn: () => Promise<T>) =>
 export const suite13_teardown = Effect.gen(function* () {
   const cfg = yield* service(AppConfig);
   const { client: admin } = yield* service(SupabaseAdmin);
+  const persistUsers = process.env.E2E_PERSIST_USERS === "1";
 
   const cases = yield* Effect.all([
     testCase(
@@ -116,16 +117,21 @@ export const suite13_teardown = Effect.gen(function* () {
     ),
     testCase(
       "teardown: delete auth users",
-      tryP(async () => {
-        // Read ids from the seed context file (written by seed step)
-        const { userIds } = await readSeedContext(cfg.TEST_RUN_ID);
-        const ids = [userIds.uA, userIds.aA, userIds.uB].filter(Boolean);
+      persistUsers
+        ? skipCase(
+            "teardown: delete auth users",
+            "E2E_PERSIST_USERS=1 (keeping static users)",
+          )
+        : tryP(async () => {
+            // Read ids from the seed context file (written by seed step)
+            const { userIds } = await readSeedContext(cfg.TEST_RUN_ID);
+            const ids = [userIds.uA, userIds.aA, userIds.uB].filter(Boolean);
 
-        for (const id of ids) {
-          const { error } = await admin.auth.admin.deleteUser(id);
-          if (error) throw new Error(error.message);
-        }
-      }),
+            for (const id of ids) {
+              const { error } = await admin.auth.admin.deleteUser(id);
+              if (error) throw new Error(error.message);
+            }
+          }),
     ),
     testCase(
       "teardown: verify TEST_RUN_ID rows are gone (tables)",
@@ -154,58 +160,68 @@ export const suite13_teardown = Effect.gen(function* () {
     ),
     testCase(
       "teardown: verify auth users deleted",
-      tryP(async () => {
-        const { userIds } = await readSeedContext(cfg.TEST_RUN_ID);
-        const ids = [userIds.uA, userIds.aA, userIds.uB].filter(Boolean);
+      persistUsers
+        ? skipCase(
+            "teardown: verify auth users deleted",
+            "E2E_PERSIST_USERS=1 (keeping static users)",
+          )
+        : tryP(async () => {
+            const { userIds } = await readSeedContext(cfg.TEST_RUN_ID);
+            const ids = [userIds.uA, userIds.aA, userIds.uB].filter(Boolean);
 
-        for (const id of ids) {
-          // supabase-js supports getUserById on admin in most versions; fall back to listUsers search.
-          const anyAdmin: any = admin.auth.admin as any;
-          if (typeof anyAdmin.getUserById === "function") {
-            const { data, error } = await anyAdmin.getUserById(id);
-            if (error) {
-              // treat as deleted if not found
-              continue;
+            for (const id of ids) {
+              // supabase-js supports getUserById on admin in most versions; fall back to listUsers search.
+              const anyAdmin: any = admin.auth.admin as any;
+              if (typeof anyAdmin.getUserById === "function") {
+                const { data, error } = await anyAdmin.getUserById(id);
+                if (error) {
+                  // treat as deleted if not found
+                  continue;
+                }
+                if (data?.user) throw new Error(`user still exists: ${id}`);
+              } else {
+                const { data, error } = await admin.auth.admin.listUsers({
+                  page: 1,
+                  perPage: 200,
+                });
+                if (error) throw new Error(error.message);
+                if (data.users.some((u: any) => u.id === id))
+                  throw new Error(`user still exists: ${id}`);
+              }
             }
-            if (data?.user) throw new Error(`user still exists: ${id}`);
-          } else {
-            const { data, error } = await admin.auth.admin.listUsers({
-              page: 1,
-              perPage: 200,
-            });
-            if (error) throw new Error(error.message);
-            if (data.users.some((u: any) => u.id === id))
-              throw new Error(`user still exists: ${id}`);
-          }
-        }
-      }),
+          }),
     ),
     testCase(
       "teardown: verify auth users deleted by email",
-      tryP(async () => {
-        const emails = [
-          process.env.E2E_USER_A_EMAIL,
-          process.env.E2E_ADMIN_A_EMAIL,
-          process.env.E2E_USER_B_EMAIL,
-        ].filter(Boolean) as string[];
+      persistUsers
+        ? skipCase(
+            "teardown: verify auth users deleted by email",
+            "E2E_PERSIST_USERS=1 (keeping static users)",
+          )
+        : tryP(async () => {
+            const emails = [
+              process.env.E2E_USER_A_EMAIL,
+              process.env.E2E_ADMIN_A_EMAIL,
+              process.env.E2E_USER_B_EMAIL,
+            ].filter(Boolean) as string[];
 
-        const target = new Set(emails.map((e) => e.toLowerCase()));
+            const target = new Set(emails.map((e) => e.toLowerCase()));
 
-        // Scan first 3 pages (should be enough for local)
-        for (let page = 1; page <= 3; page++) {
-          const { data, error } = await admin.auth.admin.listUsers({
-            page,
-            perPage: 200,
-          });
-          if (error) throw new Error(error.message);
-          for (const u of data.users) {
-            const em = (u.email ?? "").toLowerCase();
-            if (target.has(em))
-              throw new Error(`user still exists by email: ${em}`);
-          }
-          if (!data.nextPage) break;
-        }
-      }),
+            // Scan first 3 pages (should be enough for local)
+            for (let page = 1; page <= 3; page++) {
+              const { data, error } = await admin.auth.admin.listUsers({
+                page,
+                perPage: 200,
+              });
+              if (error) throw new Error(error.message);
+              for (const u of data.users) {
+                const em = (u.email ?? "").toLowerCase();
+                if (target.has(em))
+                  throw new Error(`user still exists by email: ${em}`);
+              }
+              if (!data.nextPage) break;
+            }
+          }),
     ),
     testCase(
       "teardown: keep seed context file (for debugging)",

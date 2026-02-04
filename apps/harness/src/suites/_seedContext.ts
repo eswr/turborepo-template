@@ -1,6 +1,7 @@
 export type SeedContext = {
   orgIds: { orgA: string; orgB: string };
   userIds: { uA: string; aA: string; uB: string };
+  persistUsers?: boolean;
 };
 
 export const readSeedContext = async (

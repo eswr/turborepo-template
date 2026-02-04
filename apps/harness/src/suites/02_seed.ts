@@ -246,9 +246,11 @@ export const suite02_seed = Effect.gen(function* () {
         const userIds = (globalThis as any).__USER_IDS__;
         if (!orgIds || !userIds) throw new Error("seed globals missing");
 
+        const persistUsers = process.env.E2E_PERSIST_USERS === "1";
+
         await Bun.write(
           `reports/seed-${cfg.TEST_RUN_ID}.json`,
-          JSON.stringify({ orgIds, userIds }, null, 2),
+          JSON.stringify({ orgIds, userIds, persistUsers }, null, 2),
         );
       }),
     ),
