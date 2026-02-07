@@ -51,3 +51,9 @@ export {
   type BottomMenuProps,
   type BottomMenuItem,
 } from "./BottomMenu";
+
+export {
+  SidebarMenu,
+  type SidebarMenuProps,
+  type SidebarMenuItem,
+} from "./SidebarMenu";

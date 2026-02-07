@@ -37,6 +37,21 @@ The Jukebox Design System consists of 5 specialized packages that work together 
           +---------------------------+
 ```
 
+## Design-System Showcases
+
+We maintain Figma-aligned showcase screens under `@jukebox/ui` to validate typography, colors, and UI elements. These screens are composed from reusable, Gluestack-based building blocks to keep layout logic consistent and easy to extend.
+
+**Locations**
+
+- Showcases: `packages/ui/src/design-system/showcases`
+- Building blocks: `packages/ui/src/design-system/components`
+
+**Principles**
+
+- Showcases are presentation-only and must match Figma spacing/typography.
+- Building blocks wrap Gluestack primitives (`Stack`, `HStack`, `VStack`, `Text`) and encapsulate repeated layout patterns.
+- Reuse building blocks across showcases to avoid duplicated styling.
+
 ## Quick Start
 
 ```bash

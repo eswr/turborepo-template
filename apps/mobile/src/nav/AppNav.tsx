@@ -21,6 +21,7 @@ import { OnboardingBuildJukeboxListScreen } from "../screens/onboarding/Onboardi
 import { OnboardingShareScreen } from "../screens/onboarding/OnboardingShareScreen";
 import { OnboardingViewJukeboxScreen } from "../screens/onboarding/OnboardingViewJukeboxScreen";
 import { OnboardingJukeboxHomeScreen } from "../screens/onboarding/OnboardingJukeboxHomeScreen";
+import { TestScreen } from "../screens/TestScreen";
 
 export type RootStackParamList = {
   Auth: undefined;
@@ -35,6 +36,7 @@ export type RootStackParamList = {
   OnboardingViewJukebox: undefined;
   OnboardingJukeboxHome: undefined;
   Main: undefined;
+  Test: undefined;
 };
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
@@ -101,7 +103,8 @@ const MainTabs = () => {
 export const AppNav: React.FC = () => {
   return (
     <NavigationContainer>
-      <RootStack.Navigator>
+      <RootStack.Navigator initialRouteName="Test">
+        <RootStack.Screen name="Test" component={TestScreen} options={{ headerShown: false }} />
         <RootStack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
         <RootStack.Screen
           name="OnboardingChooseUsername"

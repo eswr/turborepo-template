@@ -38,6 +38,7 @@ export {
   BodySmall,
   Caption,
   Label,
+  ButtonText,
   Overline,
   Display,
   Text,
@@ -54,6 +55,7 @@ export {
   HStack,
   VStack,
   BottomMenu,
+  SidebarMenu,
 } from "./components";
 
 export type {
@@ -73,7 +75,41 @@ export type {
   VStackProps,
   BottomMenuProps,
   BottomMenuItem,
+  SidebarMenuProps,
+  SidebarMenuItem,
 } from "./components";
+
+// Design System Showcases
+export {
+  TypographyShowcase,
+  ColorShowcase,
+  UiElementsShowcase,
+} from "./design-system/showcases";
+
+// Design System Building Blocks
+export {
+  ShowcaseScreen,
+  Section,
+  SectionTitle,
+  ColorChip,
+  FooterIcon,
+  OutlineButton,
+  WhiteButton,
+  SocialChip,
+  TasteMatchItem,
+} from "./design-system/components";
+
+export type {
+  ShowcaseScreenProps,
+  SectionProps,
+  SectionTitleProps,
+  ColorChipProps,
+  FooterIconProps,
+  OutlineButtonProps,
+  WhiteButtonProps,
+  SocialChipProps,
+  TasteMatchItemProps,
+} from "./design-system/components";
 
 // Icons
 export {

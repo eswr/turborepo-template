@@ -22,7 +22,10 @@ turborepo-template/
 │   ├── ui/                    # @jukebox/ui
 │   │   └── src/
 │   │       ├── tokens/        # Design tokens (colors, typography, spacing)
-│   │       └── components/    # UI components (Typography, etc.)
+│   │       ├── components/    # UI components (Typography, etc.)
+│   │       └── design-system/
+│   │           ├── components/ # Building blocks for showcases
+│   │           └── showcases/  # Figma-aligned showcase screens
 │   │
 │   ├── figma-token-extractor/ # @jukebox/figma-token-extractor
 │   │   └── src/
