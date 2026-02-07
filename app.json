@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "599987a3-f495-4455-a4cc-1218c8bb8a71"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.eswr.supabasefeaturetests",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
+  }
+}

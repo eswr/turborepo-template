@@ -1,6 +1,19 @@
 {
   "expo": {
     "name": "jukebox",
-    "slug": "jukebox"
+    "slug": "jukebox",
+    "extra": {
+      "eas": {
+        "projectId": "4b7dfeef-c2d8-4206-a736-a75aae2e8c05"
+      }
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.eswr.jukebox",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
   }
 }

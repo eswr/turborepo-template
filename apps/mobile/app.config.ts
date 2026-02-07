@@ -15,6 +15,7 @@ export default (): ExpoConfig => {
 
   return {
     name: "jukebox",
+    owner: get("EXPO_OWNER", "eswr"),
     slug: "jukebox",
     version: "1.0.0",
     orientation: "portrait",
@@ -23,6 +24,10 @@ export default (): ExpoConfig => {
     ios: {
       supportsTablet: true,
       bundleIdentifier: get("IOS_BUNDLE_ID", "com.eswr.jukebox"),
+      buildNumber: get("IOS_BUILD_NUMBER", "1"),
+      infoPlist: {
+        ITSAppUsesNonExemptEncryption: false,
+      },
     },
     android: {
       package: get("ANDROID_PACKAGE", "com.eswr.jukebox"),
@@ -33,6 +38,12 @@ export default (): ExpoConfig => {
       ),
     },
     extra: {
+      eas: {
+        projectId: get(
+          "EAS_PROJECT_ID",
+          "4b7dfeef-c2d8-4206-a736-a75aae2e8c05",
+        ),
+      },
       SUPABASE_ANON_KEY:
         get("EXPO_PUBLIC_SUPABASE_ANON_KEY") ?? get("SUPABASE_ANON_KEY"),
       MOBILE_SUPABASE_URL_IOS:
