@@ -115,6 +115,54 @@ export const suite13_teardown = Effect.gen(function* () {
       }),
     ),
     testCase(
+      "teardown: delete user-linked rows (by user ids)",
+      tryP(async () => {
+        const { userIds } = await readSeedContext(cfg.TEST_RUN_ID);
+        const ids = [userIds.uA, userIds.aA, userIds.uB].filter(Boolean);
+        if (ids.length === 0) return;
+
+        const tablesByCreatedBy = [
+          "messages",
+          "audit_log",
+          "item_comments",
+          "items",
+          "docs",
+          "places",
+        ] as const;
+
+        for (const t of tablesByCreatedBy) {
+          const { error } = await admin.from(t).delete().in("created_by", ids);
+          if (error) throw new Error(`${t}: ${error.message}`);
+        }
+
+        const { error: profilesError } = await admin
+          .from("profiles")
+          .delete()
+          .in("user_id", ids);
+        if (profilesError) throw new Error(profilesError.message);
+      }),
+    ),
+    testCase(
+      "teardown: delete playlists (by user ids)",
+      tryP(async () => {
+        const { userIds } = await readSeedContext(cfg.TEST_RUN_ID);
+        const ids = [userIds.uA, userIds.aA, userIds.uB].filter(Boolean);
+        if (ids.length === 0) return;
+
+        const { error: tracksError } = await admin
+          .from("playlist_tracks")
+          .delete()
+          .in("added_by", ids);
+        if (tracksError) throw new Error(tracksError.message);
+
+        const { error: playlistsError } = await admin
+          .from("playlists")
+          .delete()
+          .in("created_by", ids);
+        if (playlistsError) throw new Error(playlistsError.message);
+      }),
+    ),
+    testCase(
       "teardown: delete auth users",
       tryP(async () => {
         // Read ids from the seed context file (written by seed step)

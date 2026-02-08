@@ -8,16 +8,82 @@ end $$;
 -- Storage buckets and policies for music streaming
 -- Audio files, album artwork, user-generated content
 
--- Create storage buckets
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values 
-  ('audio-files', 'audio-files', false, 100*1024*1024, ARRAY['audio/mpeg', 'audio/wav', 'audio/flac', 'audio/aac', 'audio/ogg']),
-  ('album-art', 'album-art', true, 10*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
-  ('artist-images', 'artist-images', true, 10*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
-  ('user-avatars', 'user-avatars', true, 5*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
-  ('playlist-covers', 'playlist-covers', true, 5*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
-  ('waveform-data', 'waveform-data', true, 1*1024*1024, ARRAY['application/json'])
-on conflict (id) do nothing;
+-- Create storage buckets (handle different storage schema versions)
+do $$
+declare
+  has_public boolean;
+  has_is_public boolean;
+  has_file_size_limit boolean;
+  has_allowed_mime_types boolean;
+  cols text := 'id, name';
+  select_list text := 'b.id, b.name';
+begin
+  select exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'storage'
+      and table_name = 'buckets'
+      and column_name = 'public'
+  ) into has_public;
+
+  select exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'storage'
+      and table_name = 'buckets'
+      and column_name = 'is_public'
+  ) into has_is_public;
+
+  select exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'storage'
+      and table_name = 'buckets'
+      and column_name = 'file_size_limit'
+  ) into has_file_size_limit;
+
+  select exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'storage'
+      and table_name = 'buckets'
+      and column_name = 'allowed_mime_types'
+  ) into has_allowed_mime_types;
+
+  if has_public then
+    cols := cols || ', public';
+    select_list := select_list || ', b.is_public';
+  elsif has_is_public then
+    cols := cols || ', is_public';
+    select_list := select_list || ', b.is_public';
+  end if;
+
+  if has_file_size_limit then
+    cols := cols || ', file_size_limit';
+    select_list := select_list || ', b.file_size_limit';
+  end if;
+
+  if has_allowed_mime_types then
+    cols := cols || ', allowed_mime_types';
+    select_list := select_list || ', b.allowed_mime_types';
+  end if;
+
+  execute format($sql$
+    with buckets(id, name, is_public, file_size_limit, allowed_mime_types) as (
+      values 
+        ('audio-files', 'audio-files', false, 100*1024*1024, ARRAY['audio/mpeg', 'audio/wav', 'audio/flac', 'audio/aac', 'audio/ogg']),
+        ('album-art', 'album-art', true, 10*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
+        ('artist-images', 'artist-images', true, 10*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
+        ('user-avatars', 'user-avatars', true, 5*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
+        ('playlist-covers', 'playlist-covers', true, 5*1024*1024, ARRAY['image/jpeg', 'image/png', 'image/webp']),
+        ('waveform-data', 'waveform-data', true, 1*1024*1024, ARRAY['application/json'])
+    )
+    insert into storage.buckets (%s)
+    select %s
+    from buckets b
+    on conflict (id) do nothing
+  $sql$, cols, select_list);
+end $$;
 
 -- Storage policies
 do $$

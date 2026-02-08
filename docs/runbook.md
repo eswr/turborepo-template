@@ -85,10 +85,15 @@ bun run report:pretty
 ## Troubleshooting
 
 - **No `rg` (ripgrep)**: use `scripts/grep.sh <pattern> [path]` as a portable fallback.
-
 - **Android can’t reach Supabase**: ensure app uses `http://10.0.2.2:54321` (shown via `debug.supabaseUrl` label in app).
 - **RLS tests failing**: ensure tests use anon/auth client; admin client is only for seed/teardown.
 - **Realtime not receiving**: verify `ALTER PUBLICATION supabase_realtime ADD TABLE ...` ran in migrations.
+
+Supabase start fails with `failed to stat parent ... overlayfs/snapshots/.../fs`:
+This is Docker Desktop/containerd snapshot corruption. Try, in order:
+1. Restart Docker Desktop.
+2. `docker system prune -a --volumes` (removes all local images/containers/volumes).
+3. Docker Desktop → Troubleshoot → "Clean / Purge data" or "Reset to factory defaults".
 - **Detox flaky selectors**: all interactive elements must have stable `testID` from `src/e2eIds.ts`.
 
 ## Turbo cache sanity check (worktrees)
