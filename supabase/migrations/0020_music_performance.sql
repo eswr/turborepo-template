@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0020';
+   end if;
+end $$;
+ 
 -- Performance optimization and analytics
 -- Indexes, materialized views, and performance monitoring
 
@@ -72,10 +79,12 @@ left join (
       'unique_tracks', count(distinct lh.track_id),
       'total_time', sum(lh.duration_played_seconds),
       'avg_completion', avg(lh.completion_percentage),
-      'favorite_time_of_day', extract(hour from avg(lh.started_at))::int
+      'favorite_time_of_day', extract(
+        hour from (timestamp 'epoch' + avg(extract(epoch from lh.started_at)) * interval '1 second')
+      )::int
     ) as stats,
-    array_agg(genre order by genre_count desc) as top_genres,
-    array_agg(artist_name order by artist_plays desc) as top_artists,
+    array_agg(distinct genre) as top_genres,
+    array_agg(distinct artist_name) as top_artists,
     case 
       when avg(lh.completion_percentage) > 80 then 'completionist'
       when count(distinct lh.track_id) > 100 then 'explorer'
@@ -279,10 +288,10 @@ with user_cohorts as (
 retention_data as (
   select 
     cohort_date,
-    count(distinct user_id) as cohort_size,
-    count(distinct case when lh2.started_at >= first_listen + interval '1 day' then user_id end) * 100.0 / count(distinct user_id) as day_1_retention,
-    count(distinct case when lh2.started_at >= first_listen + interval '7 days' then user_id end) * 100.0 / count(distinct user_id) as day_7_retention,
-    count(distinct case when lh2.started_at >= first_listen + interval '30 days' then user_id end) * 100.0 / count(distinct user_id) as day_30_retention
+    count(distinct uc.user_id) as cohort_size,
+    count(distinct case when lh2.started_at >= first_listen + interval '1 day' then uc.user_id end) * 100.0 / count(distinct uc.user_id) as day_1_retention,
+    count(distinct case when lh2.started_at >= first_listen + interval '7 days' then uc.user_id end) * 100.0 / count(distinct uc.user_id) as day_7_retention,
+    count(distinct case when lh2.started_at >= first_listen + interval '30 days' then uc.user_id end) * 100.0 / count(distinct uc.user_id) as day_30_retention
   from user_cohorts uc
   left join public.listening_history lh2 on uc.user_id = lh2.user_id
   group by cohort_date
@@ -303,15 +312,15 @@ returns table (
   last_analyze timestamptz
 ) language sql as $$
 select 
-  schemaname || '.' || tablename as table_name,
+  schemaname || '.' || relname as table_name,
   n_tup_ins - n_tup_del as row_count,
-  pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) as table_size_mb,
-  pg_size_pretty(pg_indexes_size(schemaname||'.'||tablename)) as index_size_mb,
+  round(pg_total_relation_size(schemaname||'.'||relname) / 1024.0 / 1024.0, 2) as table_size_mb,
+  round(pg_indexes_size(schemaname||'.'||relname) / 1024.0 / 1024.0, 2) as index_size_mb,
   last_vacuum,
   last_analyze
 from pg_stat_user_tables
 where schemaname = 'public'
-and tablename in (
+and relname in (
   'tracks', 'albums', 'artists', 'playlists', 'listening_history',
   'user_likes', 'comments', 'player_sessions', 'listening_parties'
 );

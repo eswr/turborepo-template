@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0014';
+   end if;
+end $$;
+ 
 -- Music streaming schema for Jukebox vinyl record player app
 -- Build upon existing auth, orgs, profiles structure
 
@@ -24,6 +31,27 @@ begin
     create type public.neon_effect_type as enum ('pulse','wave','glow','strobe','rainbow');
   end if;
 end $$;
+
+-- Reset conflicting music tables from prior schemas
+drop table if exists public.track_tags cascade;
+drop table if exists public.track_genres cascade;
+drop table if exists public.music_search cascade;
+drop table if exists public.analytics_events cascade;
+drop table if exists public.user_recommendations cascade;
+drop table if exists public.search_history cascade;
+drop table if exists public.shares cascade;
+drop table if exists public.comments cascade;
+drop table if exists public.player_sessions cascade;
+drop table if exists public.listening_party_participants cascade;
+drop table if exists public.listening_parties cascade;
+drop table if exists public.user_follows cascade;
+drop table if exists public.user_likes cascade;
+drop table if exists public.listening_history cascade;
+drop table if exists public.playlist_tracks cascade;
+drop table if exists public.playlists cascade;
+drop table if exists public.tracks cascade;
+drop table if exists public.albums cascade;
+drop table if exists public.artists cascade;
 
 -- Artists table
 create table if not exists public.artists (

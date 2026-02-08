@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0023';
+   end if;
+end $$;
+ 
 -- Clean core music entities for Jukebox platform
 -- Artists, Albums, and Tracks without org_id dependencies
 

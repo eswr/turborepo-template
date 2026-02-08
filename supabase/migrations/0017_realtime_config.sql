@@ -1,67 +1,107 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0017';
+   end if;
+end $$;
+ 
 -- Real-time subscriptions configuration for Jukebox
 -- Enables live vinyl player sync, social features, and collaborative listening
 
 begin;
 
 -- Enable replica identity for real-time tables
-alter table public.vinyl_player_sessions replica identity full;
-alter table public.neon_effects replica identity full;
-alter table public.listening_parties replica identity full;
-alter table public.party_participants replica identity full;
-alter table public.activity_feed replica identity full;
+do $$
+begin
+  if to_regclass('public.vinyl_player_sessions') is not null then
+    execute 'alter table public.vinyl_player_sessions replica identity full';
+  end if;
+  if to_regclass('public.neon_effects') is not null then
+    execute 'alter table public.neon_effects replica identity full';
+  end if;
+  if to_regclass('public.listening_parties') is not null then
+    execute 'alter table public.listening_parties replica identity full';
+  end if;
+  if to_regclass('public.party_participants') is not null then
+    execute 'alter table public.party_participants replica identity full';
+  end if;
+  if to_regclass('public.activity_feed') is not null then
+    execute 'alter table public.activity_feed replica identity full';
+  end if;
+end $$;
 
 -- Add music tables to realtime publication
 do $$
 begin
-  begin
-    execute 'alter publication supabase_realtime add table public.artists';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.artists') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.artists';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.albums';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.albums') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.albums';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.tracks';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.tracks') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.tracks';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.playlists';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.playlists') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.playlists';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.listening_parties';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.listening_parties') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.listening_parties';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.party_participants';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.party_participants') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.party_participants';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.track_likes';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.track_likes') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.track_likes';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.playlist_follows';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.playlist_follows') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.playlist_follows';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.user_follows';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.user_follows') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.user_follows';
+    exception when duplicate_object then null;
+    end;
+  end if;
   
-  begin
-    execute 'alter publication supabase_realtime add table public.activity_feed';
-  exception when duplicate_object then null;
-  end;
+  if to_regclass('public.activity_feed') is not null then
+    begin
+      execute 'alter publication supabase_realtime add table public.activity_feed';
+    exception when duplicate_object then null;
+    end;
+  end if;
 end $$;
 
 -- Real-time channel configuration functions
@@ -101,17 +141,22 @@ end;
 $$ language plpgsql security definer;
 
 -- Real-time event types for structured messaging
-create type public.realtime_event_type as enum (
-  'vinyl_rotation',
-  'neon_effect_change',
-  'party_join',
-  'party_leave',
-  'track_play_start',
-  'track_play_end',
-  'playlist_created',
-  'track_liked',
-  'user_followed'
-);
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'realtime_event_type') then
+    create type public.realtime_event_type as enum (
+      'vinyl_rotation',
+      'neon_effect_change',
+      'party_join',
+      'party_leave',
+      'track_play_start',
+      'track_play_end',
+      'playlist_created',
+      'track_liked',
+      'user_followed'
+    );
+  end if;
+end $$;
 
 -- Real-time message structure
 create table if not exists public.realtime_messages (
@@ -190,10 +235,20 @@ begin
 end;
 $$ language plpgsql security definer;
 
-create trigger vinyl_state_change_trigger
-after update on public.vinyl_player_sessions
-for each row
-execute function public.trigger_vinyl_state_change();
+do $$
+begin
+  if to_regclass('public.vinyl_player_sessions') is not null
+    and not exists (
+      select 1
+      from pg_trigger
+      where tgname = 'vinyl_state_change_trigger'
+    ) then
+    execute 'create trigger vinyl_state_change_trigger
+      after update on public.vinyl_player_sessions
+      for each row
+      execute function public.trigger_vinyl_state_change()';
+  end if;
+end $$;
 
 -- Indexes for real-time performance
 create index if not exists idx_realtime_messages_channel on public.realtime_messages using btree(channel_name);

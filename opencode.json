@@ -8,7 +8,7 @@
     },
     "gluestack-mcp": {
       "type": "local",
-      "command": ["bun", "/Users/spoorthygurajala/mcp/gluestack-mcp/index.js"],
+      "command": ["bun", "/Users/monishkoka/mcp/index.js"],
       "enabled": true
     },
     "supabase": {

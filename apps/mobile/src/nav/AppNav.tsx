@@ -101,7 +101,7 @@ const MainTabs = () => {
 export const AppNav: React.FC = () => {
   return (
     <NavigationContainer>
-      <RootStack.Navigator>
+      <RootStack.Navigator initialRouteName="OnboardingJukeboxHome">
         <RootStack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
         <RootStack.Screen
           name="OnboardingChooseUsername"

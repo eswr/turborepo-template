@@ -924,54 +924,45 @@ export type Database = {
           artist_id: string
           cover_art_url: string | null
           created_at: string
-          created_by: string
+          created_by: string | null
           description: string | null
-          duration_seconds: number | null
-          genres: string[]
+          genre: string | null
           id: string
-          label: string | null
-          meta: Json
-          org_id: string
+          is_public: boolean | null
+          play_count: number | null
           release_date: string | null
-          test_run_id: string
           title: string
-          total_tracks: number
+          track_count: number | null
           updated_at: string
         }
         Insert: {
           artist_id: string
           cover_art_url?: string | null
           created_at?: string
-          created_by: string
+          created_by?: string | null
           description?: string | null
-          duration_seconds?: number | null
-          genres?: string[]
+          genre?: string | null
           id?: string
-          label?: string | null
-          meta?: Json
-          org_id: string
+          is_public?: boolean | null
+          play_count?: number | null
           release_date?: string | null
-          test_run_id: string
           title: string
-          total_tracks?: number
+          track_count?: number | null
           updated_at?: string
         }
         Update: {
           artist_id?: string
           cover_art_url?: string | null
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           description?: string | null
-          duration_seconds?: number | null
-          genres?: string[]
+          genre?: string | null
           id?: string
-          label?: string | null
-          meta?: Json
-          org_id?: string
+          is_public?: boolean | null
+          play_count?: number | null
           release_date?: string | null
-          test_run_id?: string
           title?: string
-          total_tracks?: number
+          track_count?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -980,13 +971,6 @@ export type Database = {
             columns: ["artist_id"]
             isOneToOne: false
             referencedRelation: "artists"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "albums_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "orgs"
             referencedColumns: ["id"]
           },
         ]
@@ -1043,70 +1027,46 @@ export type Database = {
             referencedRelation: "listening_parties"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "analytics_events_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
-            referencedColumns: ["id"]
-          },
         ]
       }
       artists: {
         Row: {
           bio: string | null
           created_at: string
-          created_by: string
-          genres: string[]
+          created_by: string | null
+          followers_count: number | null
+          genres: string[] | null
           id: string
           image_url: string | null
-          meta: Json
           name: string
-          org_id: string
-          social_links: Json
-          test_run_id: string
           updated_at: string
-          verified: boolean
+          verified: boolean | null
         }
         Insert: {
           bio?: string | null
           created_at?: string
-          created_by: string
-          genres?: string[]
+          created_by?: string | null
+          followers_count?: number | null
+          genres?: string[] | null
           id?: string
           image_url?: string | null
-          meta?: Json
           name: string
-          org_id: string
-          social_links?: Json
-          test_run_id: string
           updated_at?: string
-          verified?: boolean
+          verified?: boolean | null
         }
         Update: {
           bio?: string | null
           created_at?: string
-          created_by?: string
-          genres?: string[]
+          created_by?: string | null
+          followers_count?: number | null
+          genres?: string[] | null
           id?: string
           image_url?: string | null
-          meta?: Json
           name?: string
-          org_id?: string
-          social_links?: Json
-          test_run_id?: string
           updated_at?: string
-          verified?: boolean
+          verified?: boolean | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "artists_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "orgs"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       audit_log: {
         Row: {
@@ -1245,13 +1205,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "comments_album_id_fkey"
-            columns: ["album_id"]
-            isOneToOne: false
-            referencedRelation: "albums"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "comments_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
@@ -1270,13 +1223,6 @@ export type Database = {
             columns: ["playlist_id"]
             isOneToOne: false
             referencedRelation: "playlists"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "comments_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
             referencedColumns: ["id"]
           },
         ]
@@ -1468,13 +1414,6 @@ export type Database = {
             referencedRelation: "orgs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "listening_history_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
-            referencedColumns: ["id"]
-          },
         ]
       }
       listening_parties: {
@@ -1536,13 +1475,6 @@ export type Database = {
           vinyl_config?: Json
         }
         Relationships: [
-          {
-            foreignKeyName: "listening_parties_current_track_id_fkey"
-            columns: ["current_track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "listening_parties_org_id_fkey"
             columns: ["org_id"]
@@ -1759,6 +1691,36 @@ export type Database = {
         }
         Relationships: []
       }
+      performance_metrics: {
+        Row: {
+          dimensions: Json
+          id: string
+          metric_name: string
+          metric_unit: string
+          metric_value: number
+          recorded_at: string
+          test_run_id: string
+        }
+        Insert: {
+          dimensions?: Json
+          id?: string
+          metric_name: string
+          metric_unit: string
+          metric_value: number
+          recorded_at?: string
+          test_run_id: string
+        }
+        Update: {
+          dimensions?: Json
+          id?: string
+          metric_name?: string
+          metric_unit?: string
+          metric_value?: number
+          recorded_at?: string
+          test_run_id?: string
+        }
+        Relationships: []
+      }
       places: {
         Row: {
           created_at: string
@@ -1879,13 +1841,6 @@ export type Database = {
             referencedRelation: "listening_parties"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "player_sessions_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
-            referencedColumns: ["id"]
-          },
         ]
       }
       playlist_tracks: {
@@ -1929,13 +1884,6 @@ export type Database = {
             columns: ["playlist_id"]
             isOneToOne: false
             referencedRelation: "playlists"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "playlist_tracks_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
             referencedColumns: ["id"]
           },
         ]
@@ -2046,6 +1994,33 @@ export type Database = {
           },
         ]
       }
+      realtime_messages: {
+        Row: {
+          channel_name: string
+          created_at: string
+          data: Json
+          event_type: Database["public"]["Enums"]["realtime_event_type"]
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          channel_name: string
+          created_at?: string
+          data?: Json
+          event_type: Database["public"]["Enums"]["realtime_event_type"]
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          channel_name?: string
+          created_at?: string
+          data?: Json
+          event_type?: Database["public"]["Enums"]["realtime_event_type"]
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       scratch_patterns: {
         Row: {
           created_at: string
@@ -2130,13 +2105,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "search_history_clicked_track_id_fkey"
-            columns: ["clicked_track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "search_history_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
@@ -2187,13 +2155,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "shares_album_id_fkey"
-            columns: ["album_id"]
-            isOneToOne: false
-            referencedRelation: "albums"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "shares_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
@@ -2205,13 +2166,6 @@ export type Database = {
             columns: ["playlist_id"]
             isOneToOne: false
             referencedRelation: "playlists"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "shares_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
             referencedColumns: ["id"]
           },
         ]
@@ -2240,92 +2194,108 @@ export type Database = {
         }
         Relationships: []
       }
+      track_genres: {
+        Row: {
+          genre: string
+          track_id: string
+        }
+        Insert: {
+          genre: string
+          track_id: string
+        }
+        Update: {
+          genre?: string
+          track_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "track_genres_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      track_tags: {
+        Row: {
+          created_at: string
+          tag: string
+          track_id: string
+        }
+        Insert: {
+          created_at?: string
+          tag: string
+          track_id: string
+        }
+        Update: {
+          created_at?: string
+          tag?: string
+          track_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "track_tags_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tracks: {
         Row: {
-          album_id: string
-          artist_id: string
-          audio_metadata: Json
+          album_id: string | null
           bpm: number | null
           created_at: string
-          created_by: string
+          created_by: string | null
           description: string | null
-          duration_seconds: number
-          explicit: boolean
+          duration_ms: number | null
           file_url: string | null
-          genres: string[]
           id: string
-          isrc_code: string | null
-          key_signature: string | null
-          like_count: number
-          lyrics_text: string | null
-          neon_effects: Json
-          org_id: string
-          play_count: number
-          share_count: number
-          status: Database["public"]["Enums"]["track_status"]
-          test_run_id: string
+          is_explicit: boolean | null
+          is_public: boolean | null
+          like_count: number | null
+          play_count: number | null
           title: string
-          track_number: number
+          track_number: number | null
           updated_at: string
-          vinyl_config: Json
           waveform_data: Json | null
         }
         Insert: {
-          album_id: string
-          artist_id: string
-          audio_metadata?: Json
+          album_id?: string | null
           bpm?: number | null
           created_at?: string
-          created_by: string
+          created_by?: string | null
           description?: string | null
-          duration_seconds: number
-          explicit?: boolean
+          duration_ms?: number | null
           file_url?: string | null
-          genres?: string[]
           id?: string
-          isrc_code?: string | null
-          key_signature?: string | null
-          like_count?: number
-          lyrics_text?: string | null
-          neon_effects?: Json
-          org_id: string
-          play_count?: number
-          share_count?: number
-          status?: Database["public"]["Enums"]["track_status"]
-          test_run_id: string
+          is_explicit?: boolean | null
+          is_public?: boolean | null
+          like_count?: number | null
+          play_count?: number | null
           title: string
-          track_number: number
+          track_number?: number | null
           updated_at?: string
-          vinyl_config?: Json
           waveform_data?: Json | null
         }
         Update: {
-          album_id?: string
-          artist_id?: string
-          audio_metadata?: Json
+          album_id?: string | null
           bpm?: number | null
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           description?: string | null
-          duration_seconds?: number
-          explicit?: boolean
+          duration_ms?: number | null
           file_url?: string | null
-          genres?: string[]
           id?: string
-          isrc_code?: string | null
-          key_signature?: string | null
-          like_count?: number
-          lyrics_text?: string | null
-          neon_effects?: Json
-          org_id?: string
-          play_count?: number
-          share_count?: number
-          status?: Database["public"]["Enums"]["track_status"]
-          test_run_id?: string
+          is_explicit?: boolean | null
+          is_public?: boolean | null
+          like_count?: number | null
+          play_count?: number | null
           title?: string
-          track_number?: number
+          track_number?: number | null
           updated_at?: string
-          vinyl_config?: Json
           waveform_data?: Json | null
         }
         Relationships: [
@@ -2334,20 +2304,6 @@ export type Database = {
             columns: ["album_id"]
             isOneToOne: false
             referencedRelation: "albums"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tracks_artist_id_fkey"
-            columns: ["artist_id"]
-            isOneToOne: false
-            referencedRelation: "artists"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tracks_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "orgs"
             referencedColumns: ["id"]
           },
         ]
@@ -2414,13 +2370,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "user_likes_album_id_fkey"
-            columns: ["album_id"]
-            isOneToOne: false
-            referencedRelation: "albums"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "user_likes_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
@@ -2432,13 +2381,6 @@ export type Database = {
             columns: ["playlist_id"]
             isOneToOne: false
             referencedRelation: "playlists"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_likes_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
             referencedColumns: ["id"]
           },
         ]
@@ -2495,13 +2437,6 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "orgs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_recommendations_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
             referencedColumns: ["id"]
           },
         ]
@@ -2612,7 +2547,7 @@ export type Database = {
           bpm: number | null
           created_at: string | null
           crossfader_level: number | null
-          duration_seconds: number | null
+          duration_ms: number | null
           id: string | null
           is_playing: boolean | null
           rotation_angle: number | null
@@ -2807,12 +2742,60 @@ export type Database = {
             }
             Returns: string
           }
+      analyze_table_stats: {
+        Args: never
+        Returns: {
+          index_size_mb: number
+          last_analyze: string
+          last_vacuum: string
+          row_count: number
+          table_name: string
+          table_size_mb: number
+        }[]
+      }
+      broadcast_neon_effect_change: {
+        Args: { effect_data: Json }
+        Returns: undefined
+      }
+      broadcast_party_event: {
+        Args: {
+          p_data?: Json
+          p_event_type: string
+          p_party_id: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      broadcast_player_state: {
+        Args: {
+          p_neon_state: Json
+          p_position: number
+          p_state: Database["public"]["Enums"]["player_state"]
+          p_track_id: string
+          p_user_id: string
+          p_vinyl_state: Json
+        }
+        Returns: boolean
+      }
+      broadcast_vinyl_state_change: {
+        Args: { session_data: Json }
+        Returns: undefined
+      }
       calculate_rpm_speed: {
         Args: { angle_diff: number; time_diff_ms: number }
         Returns: number
       }
       cleanup_expired_recommendations: { Args: never; Returns: undefined }
+      cleanup_old_realtime_messages: { Args: never; Returns: undefined }
       cleanup_old_sessions: { Args: never; Returns: undefined }
+      cleanup_orphaned_storage: {
+        Args: never
+        Returns: {
+          bucket_id: string
+          object_name: string
+          reason: string
+        }[]
+      }
       disablelongtransactions: { Args: never; Returns: string }
       dropgeometrycolumn:
         | {
@@ -2846,6 +2829,10 @@ export type Database = {
         | { Args: { table_name: string }; Returns: string }
       enablelongtransactions: { Args: never; Returns: string }
       equals: { Args: { geom1: unknown; geom2: unknown }; Returns: boolean }
+      generate_audio_url: {
+        Args: { p_expires_in?: number; p_track_id: string }
+        Returns: string
+      }
       generate_recommendations: {
         Args: { p_limit?: number; p_user_id: string }
         Returns: {
@@ -2955,6 +2942,45 @@ export type Database = {
         Returns: boolean
       }
       geomfromewkt: { Args: { "": string }; Returns: unknown }
+      get_album_art_url: { Args: { p_album_id: string }; Returns: string }
+      get_artist_image_url: { Args: { p_artist_id: string }; Returns: string }
+      get_audio_url: { Args: { p_track_id: string }; Returns: string }
+      get_genre_popularity: {
+        Args: { p_days?: number }
+        Returns: {
+          avg_completion_rate: number
+          genre: string
+          growth_rate: number
+          play_count: number
+          unique_users: number
+        }[]
+      }
+      get_hourly_listening_stats: {
+        Args: { p_hours?: number }
+        Returns: {
+          avg_completion: number
+          hour: string
+          top_genre: string
+          total_listen_time: number
+          total_plays: number
+          unique_users: number
+        }[]
+      }
+      get_playlist_cover_url: {
+        Args: { p_playlist_id: string }
+        Returns: string
+      }
+      get_user_avatar_url: { Args: { p_user_id: string }; Returns: string }
+      get_user_retention_metrics: {
+        Args: never
+        Returns: {
+          cohort_date: string
+          cohort_size: number
+          day_1_retention: number
+          day_30_retention: number
+          day_7_retention: number
+        }[]
+      }
       get_vinyl_rotation_data: {
         Args: { session_id: string; since_angle?: number }
         Returns: {
@@ -2964,11 +2990,27 @@ export type Database = {
           timestamp_ms: number
         }[]
       }
+      get_waveform_url: { Args: { p_track_id: string }; Returns: string }
       gettransactionid: { Args: never; Returns: unknown }
+      increment_track_like_count: {
+        Args: { track_id: string }
+        Returns: undefined
+      }
+      increment_track_play_count: {
+        Args: { track_id: string }
+        Returns: undefined
+      }
       longtransactionsenabled: { Args: never; Returns: boolean }
+      optimize_database: { Args: never; Returns: string }
+      party_channel: { Args: { party_id: string }; Returns: string }
+      playlist_updates_channel: {
+        Args: { playlist_id: string }
+        Returns: string
+      }
       populate_geometry_columns:
         | { Args: { tbl_oid: unknown; use_typmod?: boolean }; Returns: number }
         | { Args: { use_typmod?: boolean }; Returns: string }
+      post_migration_checklist: { Args: never; Returns: Json }
       postgis_constraint_dims: {
         Args: { geomcolumn: string; geomschema: string; geomtable: string }
         Returns: number
@@ -3013,6 +3055,7 @@ export type Database = {
         Returns: Record<string, unknown>[]
       }
       postgres_fdw_handler: { Args: never; Returns: unknown }
+      refresh_analytics_views: { Args: never; Returns: undefined }
       rpc_create_item_with_audit:
         | {
             Args: {
@@ -3645,6 +3688,36 @@ export type Database = {
         Args: { geom: unknown; move: number; wrap: number }
         Returns: unknown
       }
+      storage_base_url: { Args: never; Returns: string }
+      track_analytics_event: {
+        Args: {
+          p_event_data?: Json
+          p_event_type: string
+          p_party_id?: string
+          p_track_id?: string
+        }
+        Returns: boolean
+      }
+      track_neon_event: {
+        Args: {
+          p_effect_type: Database["public"]["Enums"]["neon_effect_type"]
+          p_intensity: number
+          p_party_id?: string
+          p_track_id: string
+        }
+        Returns: boolean
+      }
+      track_vinyl_event: {
+        Args: {
+          p_event_type: string
+          p_party_id?: string
+          p_position: number
+          p_track_id: string
+          p_velocity?: number
+        }
+        Returns: boolean
+      }
+      trending_channel: { Args: never; Returns: string }
       unlockrows: { Args: { "": string }; Returns: number }
       update_vinyl_state: {
         Args: {
@@ -3668,6 +3741,16 @@ export type Database = {
         }
         Returns: string
       }
+      user_activity_channel: { Args: { user_id: string }; Returns: string }
+      verify_music_migration: {
+        Args: never
+        Returns: {
+          row_count: number
+          status: string
+          table_name: string
+        }[]
+      }
+      vinyl_player_channel: { Args: { user_id: string }; Returns: string }
     }
     Enums: {
       item_status: "open" | "closed" | "archived"
@@ -3675,6 +3758,16 @@ export type Database = {
       neon_effect_type: "pulse" | "wave" | "glow" | "strobe" | "rainbow"
       player_state: "playing" | "paused" | "stopped" | "loading" | "scratching"
       playlist_type: "public" | "private" | "collaborative"
+      realtime_event_type:
+        | "vinyl_rotation"
+        | "neon_effect_change"
+        | "party_join"
+        | "party_leave"
+        | "track_play_start"
+        | "track_play_end"
+        | "playlist_created"
+        | "track_liked"
+        | "user_followed"
       track_status: "processing" | "ready" | "error" | "removed"
     }
     CompositeTypes: {
@@ -4200,44 +4293,26 @@ export type Database = {
         Returns: undefined
       }
       operation: { Args: never; Returns: string }
-      search:
-        | {
-            Args: {
-              bucketname: string
-              levels?: number
-              limits?: number
-              offsets?: number
-              prefix: string
-            }
-            Returns: {
-              created_at: string
-              id: string
-              last_accessed_at: string
-              metadata: Json
-              name: string
-              updated_at: string
-            }[]
-          }
-        | {
-            Args: {
-              bucketname: string
-              levels?: number
-              limits?: number
-              offsets?: number
-              prefix: string
-              search?: string
-              sortcolumn?: string
-              sortorder?: string
-            }
-            Returns: {
-              created_at: string
-              id: string
-              last_accessed_at: string
-              metadata: Json
-              name: string
-              updated_at: string
-            }[]
-          }
+      search: {
+        Args: {
+          bucketname: string
+          levels?: number
+          limits?: number
+          offsets?: number
+          prefix: string
+          search?: string
+          sortcolumn?: string
+          sortorder?: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          last_accessed_at: string
+          metadata: Json
+          name: string
+          updated_at: string
+        }[]
+      }
       search_legacy_v1: {
         Args: {
           bucketname: string
@@ -4278,45 +4353,27 @@ export type Database = {
           updated_at: string
         }[]
       }
-      search_v2:
-        | {
-            Args: {
-              bucket_name: string
-              levels?: number
-              limits?: number
-              prefix: string
-              start_after?: string
-            }
-            Returns: {
-              created_at: string
-              id: string
-              key: string
-              metadata: Json
-              name: string
-              updated_at: string
-            }[]
-          }
-        | {
-            Args: {
-              bucket_name: string
-              levels?: number
-              limits?: number
-              prefix: string
-              sort_column?: string
-              sort_column_after?: string
-              sort_order?: string
-              start_after?: string
-            }
-            Returns: {
-              created_at: string
-              id: string
-              key: string
-              last_accessed_at: string
-              metadata: Json
-              name: string
-              updated_at: string
-            }[]
-          }
+      search_v2: {
+        Args: {
+          bucket_name: string
+          levels?: number
+          limits?: number
+          prefix: string
+          sort_column?: string
+          sort_column_after?: string
+          sort_order?: string
+          start_after?: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          key: string
+          last_accessed_at: string
+          metadata: Json
+          name: string
+          updated_at: string
+        }[]
+      }
     }
     Enums: {
       buckettype: "STANDARD" | "ANALYTICS" | "VECTOR"
@@ -4472,6 +4529,17 @@ export const Constants = {
       neon_effect_type: ["pulse", "wave", "glow", "strobe", "rainbow"],
       player_state: ["playing", "paused", "stopped", "loading", "scratching"],
       playlist_type: ["public", "private", "collaborative"],
+      realtime_event_type: [
+        "vinyl_rotation",
+        "neon_effect_change",
+        "party_join",
+        "party_leave",
+        "track_play_start",
+        "track_play_end",
+        "playlist_created",
+        "track_liked",
+        "user_followed",
+      ],
       track_status: ["processing", "ready", "error", "removed"],
     },
   },

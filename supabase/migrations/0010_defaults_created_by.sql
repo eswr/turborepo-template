@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0010';
+   end if;
+end $$;
+ 
 begin;
 
 create or replace function app.tg_default_created_by()

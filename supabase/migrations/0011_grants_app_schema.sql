@@ -1,3 +1,10 @@
+do $$
+ begin
+   if to_regclass('supabase_migrations.schema_migrations') is not null then
+     delete from supabase_migrations.schema_migrations where version = '0011';
+   end if;
+end $$;
+ 
 begin;
 
 -- Authenticated/anon need USAGE on schema app to call helper functions.
