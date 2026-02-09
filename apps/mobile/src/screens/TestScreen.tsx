@@ -1,11 +1,13 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
-import { SidebarMenu } from "@jukebox/ui";
+// import { SidebarMenu } from "@jukebox/ui";
+import { AppHeader } from "@jukebox/ui";
 
 export const TestScreen: React.FC = () => {
   return (
     <View style={styles.container}>
-      <SidebarMenu />
+      <AppHeader />
+      {/* <SidebarMenu /> */}
     </View>
   );
 };

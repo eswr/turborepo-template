@@ -54,8 +54,6 @@ export {
   Stack,
   HStack,
   VStack,
-  BottomMenu,
-  SidebarMenu,
 } from "./components";
 
 export type {
@@ -73,11 +71,22 @@ export type {
   StackProps,
   HStackProps,
   VStackProps,
+} from "./components";
+
+// Screens
+export {
+  BottomMenu,
+  SidebarMenu,
+  AppHeader 
+} from "./screens/HomeScreen";
+
+export type {
+  AppHeaderProps,
   BottomMenuProps,
   BottomMenuItem,
   SidebarMenuProps,
   SidebarMenuItem,
-} from "./components";
+} from "./screens/HomeScreen";
 
 // Design System Showcases
 export {
@@ -118,7 +127,7 @@ export {
   EventsIcon,
   ProfileIcon,
   PlusIcon,
-} from "./icons";
+} from "./assests/icons";
 
 // Version
 export const version = "1.0.0";

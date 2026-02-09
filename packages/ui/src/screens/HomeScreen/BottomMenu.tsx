@@ -6,15 +6,15 @@ import {
   Dimensions,
   Platform,
 } from "react-native";
-import { colors, radii, spacing } from "../tokens";
-import { Typography } from "./Typography";
+import { colors, radii, spacing } from "../../tokens";
+import { Typography } from "../../components/Typography";
 import {
   HomeIcon,
   DiscoverIcon,
   EventsIcon,
   ProfileIcon,
   PlusIcon,
-} from "../icons";
+} from "../../assests/icons";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 

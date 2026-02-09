@@ -45,15 +45,3 @@ export {
   type HStackProps,
   type VStackProps,
 } from "./Stack";
-
-export {
-  BottomMenu,
-  type BottomMenuProps,
-  type BottomMenuItem,
-} from "./BottomMenu";
-
-export {
-  SidebarMenu,
-  type SidebarMenuProps,
-  type SidebarMenuItem,
-} from "./SidebarMenu";

@@ -14,6 +14,7 @@ config.resolver.nodeModulesPaths = [
 ];
 config.resolver.disableHierarchicalLookup = true;
 config.resolver.extraNodeModules = {
+  "@": path.resolve(workspaceRoot, "packages/ui/src"),
   "@jukebox/ui": path.resolve(workspaceRoot, "packages/ui"),
   "@acme/shared": path.resolve(workspaceRoot, "packages/shared"),
   "@acme/supabase-types": path.resolve(workspaceRoot, "packages/supabase-types"),

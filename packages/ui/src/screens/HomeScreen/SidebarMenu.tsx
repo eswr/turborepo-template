@@ -1,13 +1,13 @@
+import TypefaceText from "../../components/typeface/TypefaceText";
+import { colors } from "../../tokens/colors";
 import React from "react";
 import {
   Image,
-  ImageBackground,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { colors } from "../tokens";
 
 export type SidebarMenuItem =
   | "home"
@@ -23,15 +23,7 @@ export interface SidebarMenuProps {
   onSelect?: (item: SidebarMenuItem) => void;
 }
 
-const backgroundImage = {
-  uri: "https://www.figma.com/api/mcp/asset/55a8dbfd-9737-411e-9684-5c7ea1323761",
-};
-const logoIcon = {
-  uri: "https://www.figma.com/api/mcp/asset/126fa887-bdc4-404e-95d2-6977d03a37cf",
-};
-const closeIcon = {
-  uri: "https://www.figma.com/api/mcp/asset/15d551ee-c0b2-4558-8536-3f5302404481",
-};
+const closeIcon = require("../../assests/images/Close.png");
 
 const MENU_ITEMS: Array<{ key: SidebarMenuItem; label: string }> = [
   { key: "home", label: "Home" },
@@ -46,21 +38,12 @@ const MENU_ITEMS: Array<{ key: SidebarMenuItem; label: string }> = [
 export const SidebarMenu = ({ onClose, onSelect }: SidebarMenuProps) => {
   return (
     <View style={styles.container}>
-      <ImageBackground
-        source={backgroundImage}
-        resizeMode="cover"
-        style={styles.background}
-      />
-
-      <View style={styles.logoRow}>
-        <Text style={styles.logoText}>JUKEB</Text>
-        <Image source={logoIcon} style={styles.logoIcon} />
-        <Text style={styles.logoText}>X</Text>
+      <View style={styles.headerRow}>
+        <TypefaceText />
+        <Pressable onPress={onClose} style={styles.closeButton}>
+          <Image source={closeIcon} style={styles.closeIcon} />
+        </Pressable>
       </View>
-
-      <Pressable onPress={onClose} style={styles.closeButton}>
-        <Image source={closeIcon} style={styles.closeIcon} />
-      </Pressable>
 
       <View style={styles.menuList}>
         {MENU_ITEMS.map((item) => {
@@ -92,54 +75,28 @@ const styles = StyleSheet.create({
     width: 353,
     height: "100%",
     minHeight: 821,
-    position: "relative",
-    overflow: "hidden",
-    borderTopRightRadius: 60,
-    borderBottomRightRadius: 60,
-    backgroundColor: "#0a0f14",
+    backgroundColor: "#131313",
+    paddingTop: 68,
+    paddingLeft: 47,
+    paddingRight: 36,
   },
-  background: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: "100%",
-    height: "100%",
-  },
-  logoRow: {
-    position: "absolute",
-    left: 47,
-    top: 68,
+  headerRow: {
     flexDirection: "row",
     alignItems: "center",
-  },
-  logoText: {
-    color: colors.text.primary,
-    fontSize: 18.325,
-    fontFamily: "Inter-Regular",
-    letterSpacing: 14.6604,
-  },
-  logoIcon: {
-    width: 17.42,
-    height: 17.42,
-    marginLeft: -8,
+    justifyContent: "space-between",
   },
   closeButton: {
-    position: "absolute",
-    left: 297,
-    top: 69,
     width: 20,
     height: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
   closeIcon: {
     width: 20,
     height: 20,
   },
   menuList: {
-    position: "absolute",
-    left: 57,
-    top: 128,
+    marginTop: 60,
     rowGap: 29,
   },
   menuItem: {
